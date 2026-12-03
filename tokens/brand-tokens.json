@@ -1,0 +1,186 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "brand": {
+    "name": "BRANDORA",
+    "tagline": "Discover. Compare. Connect. Shop.",
+    "phase": "Phase 1 — Brand Identity",
+    "version": "1.0.0"
+  },
+  "color": {
+    "core": {
+      "white": { "value": "#FFFFFF", "description": "Primary light background and inverted surface text" },
+      "obsidian": { "value": "#111111", "description": "Primary light-mode text and high-authority dark ink" },
+      "mist": { "value": "#F5F6F8", "description": "Secondary neutral surface background" },
+      "cobalt": { "value": "#315CF5", "description": "Primary brand accent — innovation, trust, discovery" },
+      "gold": { "value": "#C9A45C", "description": "Premium brand accent — curated luxury, verified status" },
+      "slate": { "value": "#6B7280", "description": "Secondary body and metadata text" }
+    },
+    "light": {
+      "background": {
+        "primary": { "value": "#FFFFFF" },
+        "secondary": { "value": "#F5F6F8" },
+        "tertiary": { "value": "#ECEEF2" },
+        "elevated": { "value": "#FFFFFF" },
+        "accentSoft": { "value": "#EEF2FF" },
+        "goldSoft": { "value": "#FAF6EE" }
+      },
+      "text": {
+        "primary": { "value": "#111111" },
+        "secondary": { "value": "#6B7280" },
+        "tertiary": { "value": "#9CA3AF" },
+        "onAccent": { "value": "#FFFFFF" },
+        "onGold": { "value": "#111111" },
+        "link": { "value": "#315CF5" },
+        "linkHover": { "value": "#244CE0" }
+      },
+      "border": {
+        "subtle": { "value": "#ECEEF2" },
+        "default": { "value": "#E2E5EB" },
+        "strong": { "value": "#CBD0D9" },
+        "focus": { "value": "#315CF5" },
+        "gold": { "value": "rgba(201, 164, 92, 0.45)" }
+      },
+      "button": {
+        "primary": {
+          "bg": { "value": "#315CF5" },
+          "bgHover": { "value": "#244CE0" },
+          "bgActive": { "value": "#1B3EC2" },
+          "text": { "value": "#FFFFFF" }
+        },
+        "dark": {
+          "bg": { "value": "#111111" },
+          "bgHover": { "value": "#262626" },
+          "bgActive": { "value": "#000000" },
+          "text": { "value": "#FFFFFF" }
+        },
+        "secondary": {
+          "bg": { "value": "#F5F6F8" },
+          "bgHover": { "value": "#ECEEF2" },
+          "bgActive": { "value": "#E2E5EB" },
+          "text": { "value": "#111111" },
+          "border": { "value": "#E2E5EB" },
+          "borderHover": { "value": "#CBD0D9" }
+        },
+        "ghost": {
+          "bg": { "value": "transparent" },
+          "bgHover": { "value": "#F5F6F8" },
+          "bgActive": { "value": "#ECEEF2" },
+          "text": { "value": "#111111" }
+        },
+        "premium": {
+          "bg": { "value": "#C9A45C" },
+          "bgHover": { "value": "#B58E44" },
+          "bgActive": { "value": "#9E7935" },
+          "text": { "value": "#111111" }
+        },
+        "disabled": {
+          "bg": { "value": "#F5F6F8" },
+          "text": { "value": "#9CA3AF" },
+          "border": { "value": "#ECEEF2" }
+        }
+      }
+    },
+    "dark": {
+      "background": {
+        "primary": { "value": "#0B0D12" },
+        "secondary": { "value": "#12151C" },
+        "tertiary": { "value": "#1A1E28" },
+        "elevated": { "value": "#161A23" },
+        "accentSoft": { "value": "rgba(49, 92, 245, 0.16)" },
+        "goldSoft": { "value": "rgba(201, 164, 92, 0.14)" }
+      },
+      "text": {
+        "primary": { "value": "#F8FAFC" },
+        "secondary": { "value": "#9CA3AF" },
+        "tertiary": { "value": "#6B7280" },
+        "onAccent": { "value": "#FFFFFF" },
+        "onGold": { "value": "#111111" },
+        "link": { "value": "#6B8EFF" },
+        "linkHover": { "value": "#8AA6FF" }
+      },
+      "border": {
+        "subtle": { "value": "#1E2330" },
+        "default": { "value": "#2A3040" },
+        "strong": { "value": "#3C4459" },
+        "focus": { "value": "#4B74FF" },
+        "gold": { "value": "rgba(212, 178, 110, 0.40)" }
+      },
+      "button": {
+        "primary": {
+          "bg": { "value": "#315CF5" },
+          "bgHover": { "value": "#4B74FF" },
+          "bgActive": { "value": "#244CE0" },
+          "text": { "value": "#FFFFFF" }
+        },
+        "contrast": {
+          "bg": { "value": "#FFFFFF" },
+          "bgHover": { "value": "#E5E7EB" },
+          "bgActive": { "value": "#D1D5DB" },
+          "text": { "value": "#111111" }
+        },
+        "secondary": {
+          "bg": { "value": "#1A1E28" },
+          "bgHover": { "value": "#242A38" },
+          "bgActive": { "value": "#2E3547" },
+          "text": { "value": "#F8FAFC" },
+          "border": { "value": "#2A3040" },
+          "borderHover": { "value": "#3C4459" }
+        },
+        "ghost": {
+          "bg": { "value": "transparent" },
+          "bgHover": { "value": "#1A1E28" },
+          "bgActive": { "value": "#242A38" },
+          "text": { "value": "#F8FAFC" }
+        },
+        "premium": {
+          "bg": { "value": "#D4B26E" },
+          "bgHover": { "value": "#E0C284" },
+          "bgActive": { "value": "#C9A45C" },
+          "text": { "value": "#111111" }
+        },
+        "disabled": {
+          "bg": { "value": "#12151C" },
+          "text": { "value": "#4B5563" },
+          "border": { "value": "#1E2330" }
+        }
+      }
+    },
+    "semantic": {
+      "success": { "value": "#10B981", "softLight": "#ECFDF5", "softDark": "rgba(16, 185, 129, 0.14)" },
+      "warning": { "value": "#F59E0B", "softLight": "#FFFBEB", "softDark": "rgba(245, 158, 11, 0.14)" },
+      "error": { "value": "#EF4444", "softLight": "#FEF2F2", "softDark": "rgba(239, 68, 68, 0.14)" },
+      "info": { "value": "#315CF5", "softLight": "#EEF2FF", "softDark": "rgba(49, 92, 245, 0.16)" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      "body": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    },
+    "scale": {
+      "displayXL": { "size": "3.5rem", "px": 56, "lineHeight": 1.08, "weight": 700, "letterSpacing": "-0.03em", "font": "display" },
+      "displayLG": { "size": "2.75rem", "px": 44, "lineHeight": 1.12, "weight": 700, "letterSpacing": "-0.025em", "font": "display" },
+      "h1": { "size": "2.25rem", "px": 36, "lineHeight": 1.18, "weight": 700, "letterSpacing": "-0.02em", "font": "display" },
+      "h2": { "size": "1.75rem", "px": 28, "lineHeight": 1.24, "weight": 600, "letterSpacing": "-0.015em", "font": "display" },
+      "h3": { "size": "1.375rem", "px": 22, "lineHeight": 1.30, "weight": 600, "letterSpacing": "-0.01em", "font": "display" },
+      "h4": { "size": "1.125rem", "px": 18, "lineHeight": 1.38, "weight": 600, "letterSpacing": "-0.005em", "font": "display" },
+      "bodyLG": { "size": "1.125rem", "px": 18, "lineHeight": 1.60, "weight": 400, "letterSpacing": "0em", "font": "body" },
+      "bodyMD": { "size": "1rem", "px": 16, "lineHeight": 1.60, "weight": 400, "letterSpacing": "0em", "font": "body" },
+      "bodySM": { "size": "0.875rem", "px": 14, "lineHeight": 1.55, "weight": 400, "letterSpacing": "0em", "font": "body" },
+      "buttonLG": { "size": "1rem", "px": 16, "lineHeight": 1.25, "weight": 500, "letterSpacing": "-0.005em", "font": "body" },
+      "buttonMD": { "size": "0.875rem", "px": 14, "lineHeight": 1.25, "weight": 500, "letterSpacing": "0em", "font": "body" },
+      "buttonSM": { "size": "0.8125rem", "px": 13, "lineHeight": 1.20, "weight": 500, "letterSpacing": "0.005em", "font": "body" },
+      "caption": { "size": "0.75rem", "px": 12, "lineHeight": 1.45, "weight": 500, "letterSpacing": "0.01em", "font": "body" },
+      "overline": { "size": "0.6875rem", "px": 11, "lineHeight": 1.30, "weight": 600, "letterSpacing": "0.10em", "font": "body", "textTransform": "uppercase" }
+    }
+  },
+  "radius": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "xl": "24px",
+    "pill": "9999px"
+  }
+}

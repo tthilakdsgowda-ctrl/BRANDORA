@@ -1,0 +1,196 @@
+/* ==========================================================================
+   BRANDORA — Phase 1 Design System Tokens
+   Tagline: Discover. Compare. Connect. Shop.
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --brand-white: #FFFFFF;
+  --brand-obsidian: #111111;
+  --brand-mist: #F5F6F8;
+  --brand-cobalt: #315CF5;
+  --brand-gold: #C9A45C;
+  --brand-slate: #6B7280;
+
+  /* Light Mode — Backgrounds */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F5F6F8;
+  --bg-tertiary: #ECEEF2;
+  --bg-elevated: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-accent-soft: #EEF2FF;
+  --bg-gold-soft: #FAF6EE;
+
+  /* Light Mode — Typography & Ink */
+  --text-primary: #111111;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --text-on-accent: #FFFFFF;
+  --text-on-gold: #111111;
+  --text-link: #315CF5;
+  --text-link-hover: #244CE0;
+
+  /* Light Mode — Borders & Dividers */
+  --border-subtle: #ECEEF2;
+  --border-default: #E2E5EB;
+  --border-strong: #CBD0D9;
+  --border-focus: #315CF5;
+  --border-gold: rgba(201, 164, 92, 0.45);
+
+  /* Light Mode — Accents & Interactive States */
+  --accent-primary: #315CF5;
+  --accent-primary-hover: #244CE0;
+  --accent-primary-active: #1B3EC2;
+  --accent-gold: #C9A45C;
+  --accent-gold-hover: #B58E44;
+  --accent-gold-active: #9E7935;
+
+  /* Light Mode — Button Tokens */
+  --btn-primary-bg: #315CF5;
+  --btn-primary-bg-hover: #244CE0;
+  --btn-primary-bg-active: #1B3EC2;
+  --btn-primary-text: #FFFFFF;
+
+  --btn-dark-bg: #111111;
+  --btn-dark-bg-hover: #262626;
+  --btn-dark-bg-active: #000000;
+  --btn-dark-text: #FFFFFF;
+
+  --btn-secondary-bg: #F5F6F8;
+  --btn-secondary-bg-hover: #ECEEF2;
+  --btn-secondary-bg-active: #E2E5EB;
+  --btn-secondary-text: #111111;
+  --btn-secondary-border: #E2E5EB;
+  --btn-secondary-border-hover: #CBD0D9;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-bg-hover: #F5F6F8;
+  --btn-ghost-text: #111111;
+
+  --btn-gold-bg: #C9A45C;
+  --btn-gold-bg-hover: #B58E44;
+  --btn-gold-bg-active: #9E7935;
+  --btn-gold-text: #111111;
+
+  --btn-disabled-bg: #F5F6F8;
+  --btn-disabled-text: #9CA3AF;
+  --btn-disabled-border: #ECEEF2;
+
+  /* Semantic Status */
+  --status-success: #10B981;
+  --status-success-soft: #ECFDF5;
+  --status-warning: #F59E0B;
+  --status-warning-soft: #FFFBEB;
+  --status-error: #EF4444;
+  --status-error-soft: #FEF2F2;
+  --status-info: #315CF5;
+  --status-info-soft: #EEF2FF;
+
+  /* Typography Families */
+  --font-display: 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale */
+  --text-display-xl: 3.5rem;
+  --text-display-lg: 2.75rem;
+  --text-h1: 2.25rem;
+  --text-h2: 1.75rem;
+  --text-h3: 1.375rem;
+  --text-h4: 1.125rem;
+  --text-body-lg: 1.125rem;
+  --text-body-md: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-btn-lg: 1rem;
+  --text-btn-md: 0.875rem;
+  --text-btn-sm: 0.8125rem;
+  --text-caption: 0.75rem;
+  --text-overline: 0.6875rem;
+
+  /* Radii & Elevation */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(17, 17, 17, 0.04);
+  --shadow-sm: 0 2px 8px rgba(17, 17, 17, 0.05), 0 1px 2px rgba(17, 17, 17, 0.03);
+  --shadow-md: 0 8px 24px rgba(17, 17, 17, 0.07), 0 2px 6px rgba(17, 17, 17, 0.04);
+  --shadow-lg: 0 20px 48px rgba(17, 17, 17, 0.10), 0 4px 12px rgba(17, 17, 17, 0.05);
+  --focus-ring: 0 0 0 3px rgba(49, 92, 245, 0.24);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0B0D12;
+  --bg-secondary: #12151C;
+  --bg-tertiary: #1A1E28;
+  --bg-elevated: #161A23;
+  --bg-glass: rgba(11, 13, 18, 0.84);
+  --bg-accent-soft: rgba(49, 92, 245, 0.16);
+  --bg-gold-soft: rgba(201, 164, 92, 0.14);
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #9CA3AF;
+  --text-tertiary: #6B7280;
+  --text-on-accent: #FFFFFF;
+  --text-on-gold: #111111;
+  --text-link: #6B8EFF;
+  --text-link-hover: #8AA6FF;
+
+  --border-subtle: #1E2330;
+  --border-default: #2A3040;
+  --border-strong: #3C4459;
+  --border-focus: #4B74FF;
+  --border-gold: rgba(212, 178, 110, 0.40);
+
+  --accent-primary: #4B74FF;
+  --accent-primary-hover: #5E84FF;
+  --accent-primary-active: #315CF5;
+  --accent-gold: #D4B26E;
+  --accent-gold-hover: #E0C284;
+  --accent-gold-active: #C9A45C;
+
+  --btn-primary-bg: #315CF5;
+  --btn-primary-bg-hover: #4B74FF;
+  --btn-primary-bg-active: #244CE0;
+  --btn-primary-text: #FFFFFF;
+
+  --btn-dark-bg: #FFFFFF;
+  --btn-dark-bg-hover: #E5E7EB;
+  --btn-dark-bg-active: #D1D5DB;
+  --btn-dark-text: #111111;
+
+  --btn-secondary-bg: #1A1E28;
+  --btn-secondary-bg-hover: #242A38;
+  --btn-secondary-bg-active: #2E3547;
+  --btn-secondary-text: #F8FAFC;
+  --btn-secondary-border: #2A3040;
+  --btn-secondary-border-hover: #3C4459;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-bg-hover: #1A1E28;
+  --btn-ghost-text: #F8FAFC;
+
+  --btn-gold-bg: #D4B26E;
+  --btn-gold-bg-hover: #E0C284;
+  --btn-gold-bg-active: #C9A45C;
+  --btn-gold-text: #111111;
+
+  --btn-disabled-bg: #12151C;
+  --btn-disabled-text: #4B5563;
+  --btn-disabled-border: #1E2330;
+
+  --status-success-soft: rgba(16, 185, 129, 0.14);
+  --status-warning-soft: rgba(245, 158, 11, 0.14);
+  --status-error-soft: rgba(239, 68, 68, 0.14);
+  --status-info-soft: rgba(49, 92, 245, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.60);
+  --focus-ring: 0 0 0 3px rgba(75, 116, 255, 0.32);
+}

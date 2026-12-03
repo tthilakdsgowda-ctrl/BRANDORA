@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="BRANDORA B Monogram (Dark)">
+  <title>BRANDORA B Monogram — Dark</title>
+  <!-- Lower Foundation Anchor (Pure White #FFFFFF) -->
+  <path fill-rule="evenodd" clip-rule="evenodd"
+    d="M13 25.9L22.5 21.4V34.2H38C46.2 34.2 52 38.2 52 44.1C52 50.1 46 54 38 54H16C14.343 54 13 52.657 13 51V25.9ZM22.5 40.8V46.8H37.5C41.2 46.8 43.2 45.6 43.2 43.8C43.2 42 41.2 40.8 37.5 40.8H22.5Z"
+    fill="#FFFFFF"/>
+  <!-- Upper Discovery Wing (Lifted Cobalt #4B74FF) -->
+  <path fill-rule="evenodd" clip-rule="evenodd"
+    d="M13 13C13 11.343 14.343 10 16 10H36.5C44.1 10 49.5 14.3 49.5 20.3C49.5 26.3 44.1 30.6 36.5 30.6H26.2V24H35.8C39.2 24 41 22.6 41 20.8C41 19 39.2 17.8 35.8 17.8H22.5L13 22.3V13Z"
+    fill="#4B74FF"/>
+</svg>

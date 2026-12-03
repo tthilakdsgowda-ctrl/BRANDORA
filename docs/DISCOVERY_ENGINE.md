@@ -1,0 +1,9 @@
+# BRANDORA — Global Brand & Product Discovery Engine
+
+## 1. Architecture Overview
+* **Unified Search Engine (`src/lib/discovery/engine.ts`):** Queries Supabase PostgreSQL when configured (`pg_trgm` trigram indexes from [`0004_discovery_engine.sql`](../supabase/migrations/0004_discovery_engine.sql)) and seamlessly operates over the structured catalog (`src/data/catalog.ts`) with a 30-second TTL cache (`src/lib/discovery/cache.ts`) and HTTP `Cache-Control` headers.
+* **Debounced Suggestions (`GET /api/discovery/suggestions`):** 220ms debounced autocomplete across brands, products, categories, and countries inside [`SearchBar.tsx`](../src/components/SearchBar.tsx).
+* **Transparent Organic Ranking:** Brands rank by `engagementScore * 0.70 + completenessScore * 0.30`; products rank by `popularityScore * 0.65 + (rating / 5) * 100 * 0.35`. `SPONSORED` placements remain isolated inside [`SponsoredPlacement.tsx`](../src/components/SponsoredPlacement.tsx).
+* **Grounded AI Shopping Assistant (`POST /api/discovery/assistant` & `src/lib/discovery/assistant.ts`):** Extracts category, budget bounds (`under $X`, `between $X and $Y`, `over $X`), origin country, and product keywords; filters real catalog items; explains why recommendations matched; and clearly states when no matching products exist (e.g. *"Find running shoes under $100"*).
+* **Same-Variant Price Comparison (`product_offers` & `ProductDetailClient.tsx`):** Compares sellers strictly sharing the same `variantSku` / `variantLabel`, showing seller name, price + currency (`USD`), availability, `lastUpdatedAt`, and official store links.
+* **Privacy-Respecting Discovery Analytics (`POST /api/analytics/track` & `record_discovery_event()`):** Logs `search_query`, `search_result_click`, `brand_view`, `product_view`, `official_website_click`, and `favourite_action` using hashed session fingerprints with hourly view/click deduplication and zero PII.

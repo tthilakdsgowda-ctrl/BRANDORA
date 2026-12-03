@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRANDORA — Discover. Compare. Connect. Shop.</title>
+  <meta name="description" content="BRANDORA is a global brand discovery and product exploration platform. Discover brands, compare verified offers, and visit official brand stores." />
+  <link rel="icon" type="image/svg+xml" href="logos/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens/brand-tokens.css" />
+  <link rel="stylesheet" href="styles/platform.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Floating AI Shopping Assistant -->
+  <button class="ai-fab" type="button" onclick="BRANDORA_TOGGLE_AI()" aria-label="Open BRANDORA AI Shopping Assistant">
+    <span style="width:8px; height:8px; border-radius:50%; background:#C9A45C;"></span>
+    <span>AI Shopping Assistant</span>
+  </button>
+
+  <div id="aiDrawer" class="ai-drawer" role="dialog" aria-label="BRANDORA AI Shopping Assistant">
+    <div style="padding:14px 18px; background:#0B0D12; color:#FFFFFF; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong style="font-family:var(--font-heading); font-size:14px;">BRANDORA AI Assistant</strong>
+        <div style="font-size:11px; color:#9CA3AF;">Unbiased organic brand &amp; product discovery</div>
+      </div>
+      <button type="button" onclick="BRANDORA_TOGGLE_AI()" style="background:transparent; border:none; color:#FFFFFF; font-size:18px; cursor:pointer;">×</button>
+    </div>
+    <div id="aiBody" style="padding:16px; height:260px; overflow-y:auto; background:#FFFFFF;"></div>
+    <div style="padding:12px; border-top:1px solid #ECEEF2; background:#F5F6F8; display:flex; gap:8px;">
+      <input id="aiInput" class="input" style="height:38px;" placeholder="Ask for products, brands, or deals..." onkeydown="if(event.key==='Enter') BRANDORA_SEND_AI()" />
+      <button type="button" class="btn btn-primary btn-sm" onclick="BRANDORA_SEND_AI()">Send</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Action completed</div>
+
+  <script src="scripts/data.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

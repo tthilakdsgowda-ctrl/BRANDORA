@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRANDORA — Phase 1: Brand Identity &amp; Guidelines</title>
+  <link rel="icon" type="image/svg+xml" href="logos/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens/brand-tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Layout Helpers */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+    .section { padding: 80px 0; border-bottom: 1px solid var(--border-subtle); }
+    .section:last-of-type { border-bottom: none; }
+    .overline {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .overline-gold { color: var(--accent-gold); }
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0;
+      color: var(--text-primary);
+    }
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+    .section-lead {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 0 40px 0;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 24px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .topbar-ink { fill: #111111; transition: fill 0.25s ease; }
+    .topbar-cobalt { fill: #315CF5; transition: fill 0.25s ease; }
+    [data-theme="dark"] .topbar-ink { fill: #FFFFFF; }
+    [data-theme="dark"] .topbar-cobalt { fill: #4B74FF; }
+    .phase-pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--bg-gold-soft);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-gold);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--border-strong);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 68px;
+      border-bottom: 1px solid var(--border-subtle);
+      background:
+        radial-gradient(900px 420px at 88% -10%, rgba(49, 92, 245, 0.08), transparent 65%),
+        radial-gradient(600px 320px at 10% 105%, rgba(201, 164, 92, 0.08), transparent 65%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-title {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 20px;
+    }
+    .hero-title span { color: var(--accent-primary); }
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin: 0 0 28px 0;
+      max-width: 580px;
+    }
+    .hero-meta-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .meta-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .meta-row:first-child { padding-top: 0; }
+    .meta-k { color: var(--text-secondary); font-weight: 500; }
+    .meta-v { color: var(--text-primary); font-weight: 600; text-align: right; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card-muted {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    /* Logo Showcase Tiles */
+    .logo-tile {
+      border-radius: 16px;
+      border: 1px solid var(--border-default);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo-canvas {
+      min-height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      position: relative;
+    }
+    .canvas-white { background: #FFFFFF; color: #111111; }
+    .canvas-mist { background: #F5F6F8; color: #111111; }
+    .canvas-dark { background: #0B0D12; color: #FFFFFF; }
+    .canvas-cobalt { background: #315CF5; color: #FFFFFF; }
+    .canvas-grid-blueprint {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(49, 92, 245, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(49, 92, 245, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .logo-footer {
+      padding: 14px 18px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .logo-footer strong { font-weight: 600; color: var(--text-primary); }
+    .logo-footer span { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    /* Anatomy & Clear Space */
+    .anatomy-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .clearspace-frame {
+      border: 1.5px dashed rgba(49, 92, 245, 0.55);
+      padding: 26px 32px;
+      position: relative;
+      background: rgba(49, 92, 245, 0.03);
+    }
+    .clearspace-tag {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: #315CF5;
+    }
+
+    /* Colour Swatches */
+    .swatch-card {
+      border-radius: 16px;
+      border: 1px solid var(--border-default);
+      overflow: hidden;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .swatch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .swatch-color {
+      height: 112px;
+      padding: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .swatch-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #111111;
+    }
+    .swatch-info { padding: 16px; }
+    .swatch-name { font-family: var(--font-display); font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--accent-primary); font-weight: 500; }
+    .swatch-role { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+
+    /* Interactive Buttons Matrix */
+    .btn-demo-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .b-btn {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1.25;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .b-btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .b-btn-primary:hover { background: var(--btn-primary-bg-hover); }
+    .b-btn-primary:active { background: var(--btn-primary-bg-active); }
+    .b-btn-dark { background: var(--btn-dark-bg); color: var(--btn-dark-text); }
+    .b-btn-dark:hover { background: var(--btn-dark-bg-hover); }
+    .b-btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-text);
+      border-color: var(--btn-secondary-border);
+    }
+    .b-btn-secondary:hover {
+      background: var(--btn-secondary-bg-hover);
+      border-color: var(--btn-secondary-border-hover);
+    }
+    .b-btn-ghost { background: var(--btn-ghost-bg); color: var(--btn-ghost-text); }
+    .b-btn-ghost:hover { background: var(--btn-ghost-bg-hover); }
+    .b-btn-gold { background: var(--btn-gold-bg); color: var(--btn-gold-text); }
+    .b-btn-gold:hover { background: var(--btn-gold-bg-hover); }
+    .b-btn-disabled {
+      background: var(--btn-disabled-bg);
+      color: var(--btn-disabled-text);
+      border-color: var(--btn-disabled-border);
+      cursor: not-allowed;
+    }
+
+    /* Token Tables */
+    .token-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .token-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 12px 14px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .token-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+      display: inline-block;
+    }
+
+    /* Typography Specimen */
+    .type-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      align-items: baseline;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .type-row:last-child { border-bottom: none; }
+    .type-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .type-meta strong { color: var(--text-primary); display: block; font-family: var(--font-body); font-size: 13px; margin-bottom: 2px; }
+
+    /* Applications Mockups */
+    .mockup-block {
+      margin-bottom: 44px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .mockup-header {
+      padding: 16px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .mockup-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mockup-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-accent-soft);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mockup-note { font-size: 12px; color: var(--text-secondary); }
+    .mockup-stage { padding: 32px; }
+
+    /* Mockup 1: Website Header */
+    .browser-frame {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1px solid #E2E5EB;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
+    }
+    .browser-chrome {
+      height: 36px;
+      background: #F5F6F8;
+      border-bottom: 1px solid #E2E5EB;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 8px;
+    }
+    .win-dot { width: 10px; height: 10px; border-radius: 50%; background: #CBD0D9; }
+    .url-bar {
+      margin-left: 14px;
+      background: #FFFFFF;
+      border: 1px solid #E2E5EB;
+      border-radius: 6px;
+      padding: 3px 12px;
+      font-size: 11px;
+      color: #6B7280;
+      font-family: var(--font-mono);
+      flex: 0 1 280px;
+    }
+    .app-header-bar {
+      height: 70px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ECEEF2;
+      gap: 20px;
+    }
+    .header-search {
+      flex: 0 1 320px;
+      height: 38px;
+      border-radius: 9999px;
+      background: #F5F6F8;
+      border: 1px solid #E2E5EB;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 8px;
+      font-size: 13px;
+      color: #6B7280;
+    }
+    .header-nav { display: flex; gap: 22px; font-size: 14px; font-weight: 500; color: #111111; }
+    .header-nav span { cursor: default; }
+    .header-nav .muted { color: #6B7280; }
+
+    /* Mockup 2: Favicons */
+    .tab-strip {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px 0;
+      border-radius: 12px 12px 0 0;
+    }
+    .tab-strip.light { background: #E9ECEF; }
+    .tab-strip.dark { background: #1B1F2A; }
+    .browser-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px 10px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      min-width: 190px;
+    }
+    .tab-strip.light .browser-tab.active { background: #FFFFFF; color: #111111; }
+    .tab-strip.light .browser-tab.inactive { color: #6B7280; }
+    .tab-strip.dark .browser-tab.active { background: #0B0D12; color: #F8FAFC; }
+    .tab-strip.dark .browser-tab.inactive { color: #9CA3AF; }
+
+    /* Mockup 3: Mobile App Icon */
+    .phone-dock {
+      background: linear-gradient(145deg, #171B26, #0B0D12);
+      border-radius: 28px;
+      padding: 30px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .icon-slot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .icon-label { font-size: 12px; font-weight: 500; color: #E5E7EB; }
+
+    /* Mockup 4: Social Media Profile */
+    .social-card {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1px solid #E2E5EB;
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .social-banner {
+      height: 170px;
+      background:
+        radial-gradient(480px 220px at 82% 20%, rgba(49, 92, 245, 0.28), transparent 65%),
+        radial-gradient(360px 160px at 18% 90%, rgba(201, 164, 92, 0.18), transparent 65%),
+        #0B0D12;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+    }
+    .social-body { padding: 0 28px 24px; position: relative; }
+    .social-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(17, 17, 17, 0.12);
+      margin-top: -42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mockup 5: Business Cards */
+    .biz-card {
+      aspect-ratio: 1.75 / 1;
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(17, 17, 17, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .biz-front { background: #111111; color: #FFFFFF; align-items: center; justify-content: center; }
+    .biz-front::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #315CF5, #C9A45C);
+    }
+    .biz-back { background: #FFFFFF; color: #111111; border: 1px solid #E2E5EB; }
+
+    /* Mockup 6: Email Signature */
+    .email-frame {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1px solid #E2E5EB;
+      border-radius: 14px;
+      padding: 28px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Mockup 8: Presentation Cover */
+    .deck-slide {
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(620px 360px at 85% 15%, rgba(49, 92, 245, 0.24), transparent 65%),
+        radial-gradient(400px 260px at 12% 92%, rgba(201, 164, 92, 0.14), transparent 65%),
+        #0B0D12;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 40px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #2A3040;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Mockup 9: Brand Dashboard */
+    .dash-shell {
+      background: #F5F6F8;
+      color: #111111;
+      border: 1px solid #E2E5EB;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .dash-kpi {
+      background: #FFFFFF;
+      border: 1px solid #E2E5EB;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    /* Mockup 10: Loading Screen */
+    .splash-card {
+      border-radius: 24px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 36px;
+      position: relative;
+    }
+    @keyframes brandoraPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .pulse-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: brandoraPulse 2.4s ease-in-out infinite;
+    }
+    .progress-track {
+      width: 160px;
+      height: 3px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(128, 128, 128, 0.2);
+    }
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .progress-fill {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #315CF5, #C9A45C);
+      border-radius: 9999px;
+      animation: slideBar 1.6s ease-in-out infinite;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111111;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.24);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero-grid, .anatomy-box, .grid-2, .grid-3, .grid-4, .type-row {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .hero-title { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="topbar-brand" aria-label="BRANDORA Brand Book Home">
+        <!-- Theme-aware Primary SVG Logo -->
+        <svg width="166" height="41" viewBox="0 0 260 64" fill="none">
+          <g transform="translate(-3, 0)">
+            <path class="topbar-ink" fill-rule="evenodd" clip-rule="evenodd" d="M13 25.9L22.5 21.4V34.2H38C46.2 34.2 52 38.2 52 44.1C52 50.1 46 54 38 54H16C14.343 54 13 52.657 13 51V25.9ZM22.5 40.8V46.8H37.5C41.2 46.8 43.2 45.6 43.2 43.8C43.2 42 41.2 40.8 37.5 40.8H22.5Z" fill="#111111"/>
+            <path class="topbar-cobalt" fill-rule="evenodd" clip-rule="evenodd" d="M13 13C13 11.343 14.343 10 16 10H36.5C44.1 10 49.5 14.3 49.5 20.3C49.5 26.3 44.1 30.6 36.5 30.6H26.2V24H35.8C39.2 24 41 22.6 41 20.8C41 19 39.2 17.8 35.8 17.8H22.5L13 22.3V13Z" fill="#315CF5"/>
+          </g>
+          <g class="topbar-ink" fill="#111111" fill-rule="evenodd" clip-rule="evenodd">
+            <path transform="translate(66.0, 0)" d="M0 19H10.2C14.6 19 17.4 21.3 17.4 25.2C17.4 28.1 15.8 30.1 13.4 30.9C16.4 31.7 18.5 34.0 18.5 37.6C18.5 42.1 15.2 45 10.6 45H0V19ZM3.6 22.2V29.6H9.8C12.2 29.6 13.7 28.3 13.7 25.9C13.7 23.5 12.2 22.2 9.8 22.2H3.6ZM3.6 32.8V41.8H10.4C13.1 41.8 14.7 40.2 14.7 37.3C14.7 34.4 13.1 32.8 10.4 32.8H3.6Z"/>
+            <path transform="translate(89.1, 0)" d="M0 19H10.4C15.1 19 18.0 21.8 18.0 26.6C18.0 30.5 15.8 33.1 12.4 34.0L18.8 45H14.5L8.6 34.3H3.6V45H0V19ZM3.6 22.2V31.1H10.0C12.7 31.1 14.3 29.5 14.3 26.65C14.3 23.8 12.7 22.2 10.0 22.2H3.6Z"/>
+            <path transform="translate(110.3, 0)" d="M8.1 19H12.3L20.4 45H16.7L14.74 38.7H5.66L3.7 45H0L8.1 19ZM10.2 24.14L6.66 35.5H13.74L10.2 24.14Z"/>
+            <path transform="translate(133.9, 0)" d="M0 19H3.9L15.4 38.6V19H19.0V45H15.1L3.6 25.4V45H0V19Z"/>
+            <path transform="translate(157.9, 0)" d="M0 19H8.6C15.2 19 19.2 24.0 19.2 32.0C19.2 40.0 15.2 45 8.6 45H0V19ZM3.6 22.2V41.8H8.4C13.0 41.8 15.4 38.1 15.4 32.0C15.4 25.9 13.0 22.2 8.4 22.2H3.6Z"/>
+            <path transform="translate(181.1, 0)" d="M11.2 18.5C17.39 18.5 22.4 24.54 22.4 32.0C22.4 39.46 17.39 45.5 11.2 45.5C5.01 45.5 0 39.46 0 32.0C0 24.54 5.01 18.5 11.2 18.5ZM11.2 21.8C7.11 21.8 3.8 26.37 3.8 32.0C3.8 37.63 7.11 42.2 11.2 42.2C15.29 42.2 18.6 37.63 18.6 32.0C18.6 26.37 15.29 21.8 11.2 21.8Z"/>
+            <path transform="translate(207.9, 0)" d="M0 19H10.4C15.1 19 18.0 21.8 18.0 26.6C18.0 30.5 15.8 33.1 12.4 34.0L18.8 45H14.5L8.6 34.3H3.6V45H0V19ZM3.6 22.2V31.1H10.0C12.7 31.1 14.3 29.5 14.3 26.65C14.3 23.8 12.7 22.2 10.0 22.2H3.6Z"/>
+            <path transform="translate(229.1, 0)" d="M8.1 19H12.3L20.4 45H16.7L14.74 38.7H5.66L3.7 45H0L8.1 19ZM10.2 24.14L6.66 35.5H13.74L10.2 24.14Z"/>
+          </g>
+        </svg>
+        <span class="phase-pill">Phase 1 · Identity</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#strategy">Strategy</a>
+        <a href="#logos">Logos</a>
+        <a href="#colors">Colours</a>
+        <a href="#typography">Typography</a>
+        <a href="#applications">Applications (10)</a>
+      </nav>
+      <button id="themeBtn" class="theme-toggle" type="button" onclick="toggleTheme()">
+        <span id="themeIcon">☾</span>
+        <span id="themeLabel">Dark Preview</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="overline">Brand Identity System · Version 1.0</div>
+        <h1 class="hero-title">Discover. Compare.<br />Connect. <span>Shop.</span></h1>
+        <p class="hero-subtitle">
+          A complete, global visual identity for <strong>BRANDORA</strong> — engineered with geometric precision, minimalist restraint, and scalable light/dark parity across every digital and physical touchpoint.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Global Brands</span>
+          <span class="pill">Small Businesses</span>
+          <span class="pill">Online Shoppers</span>
+          <span class="pill">Advertisers</span>
+          <span class="pill">Discovery Audiences</span>
+        </div>
+      </div>
+      <div class="hero-meta-card">
+        <div class="meta-row"><span class="meta-k">Brand Name</span><span class="meta-v">BRANDORA</span></div>
+        <div class="meta-row"><span class="meta-k">Category</span><span class="meta-v">Global Brand Discovery Platform</span></div>
+        <div class="meta-row"><span class="meta-k">Aesthetic Anchor</span><span class="meta-v">Minimalist Tech · Luxury Editorial</span></div>
+        <div class="meta-row"><span class="meta-k">Primary Accent</span><span class="meta-v" style="color:#315CF5">#315CF5 Cobalt</span></div>
+        <div class="meta-row"><span class="meta-k">Premium Accent</span><span class="meta-v" style="color:#C9A45C">#C9A45C Champagne Gold</span></div>
+        <div class="meta-row"><span class="meta-k">Type System</span><span class="meta-v">Plus Jakarta Sans + Inter</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Brand Positioning & Strategy -->
+  <section id="strategy" class="section">
+    <div class="container">
+      <div class="overline">01 · Brand Positioning</div>
+      <h2 class="section-title">Built on Clarity, Authority, and Trust</h2>
+      <p class="section-lead">
+        BRANDORA bridges luxury marketplace curation with reliable technology infrastructure — connecting consumers directly to official brand stores without clutter or noise.
+      </p>
+      <div class="grid-4">
+        <div class="card-muted">
+          <div class="overline">Pillar 01</div>
+          <h4 style="margin-bottom:8px;">Global Discovery</h4>
+          <p style="margin:0; font-size:14px; color:var(--text-secondary);">Uniting flagship international houses and emerging independent brands on one neutral, prestige stage.</p>
+        </div>
+        <div class="card-muted">
+          <div class="overline">Pillar 02</div>
+          <h4 style="margin-bottom:8px;">Transparent Comparison</h4>
+          <p style="margin:0; font-size:14px; color:var(--text-secondary);">Structured product specs, pricing clarity, and offer intelligence designed for effortless decisions.</p>
+        </div>
+        <div class="card-muted">
+          <div class="overline">Pillar 03</div>
+          <h4 style="margin-bottom:8px;">Official Connection</h4>
+          <p style="margin:0; font-size:14px; color:var(--text-secondary);">Verified direct pathways to official brand destinations — reinforcing authenticity and trust.</p>
+        </div>
+        <div class="card-muted">
+          <div class="overline overline-gold">Pillar 04</div>
+          <h4 style="margin-bottom:8px;">Elevated Simplicity</h4>
+          <p style="margin:0; font-size:14px; color:var(--text-secondary);">Zero discount clichés or noisy badges. Precision Swiss spacing, quiet surfaces, and deliberate accents.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Logo System -->
+  <section id="logos" class="section">
+    <div class="container">
+      <div class="overline">02 · Logo &amp; Monogram Suite</div>
+      <h2 class="section-title">The Portal-B Monogram &amp; Wordmark</h2>
+      <p class="section-lead">
+        Constructed on a 64×64 Swiss grid, the monogram pairs an <strong>Upper Discovery Wing</strong> (#315CF5) with a <strong>Lower Foundation Anchor</strong> (#111111 / #FFFFFF), separated by a crisp 3.6-unit portal cut that remains unmistakable even at 16px.
+      </p>
+
+      <!-- Construction & Clear Space -->
+      <div class="anatomy-box">
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-grid-blueprint" style="min-height:220px;">
+            <svg width="160" height="160" viewBox="0 0 64 64" fill="none">
+              <!-- Grid Construction Guides -->
+              <rect x="13" y="10" width="39" height="44" stroke="#315CF5" stroke-opacity="0.35" stroke-width="0.5" stroke-dasharray="1.5 1.5"/>
+              <line x1="22.5" y1="6" x2="22.5" y2="58" stroke="#C9A45C" stroke-width="0.6" stroke-dasharray="1.5 1.5"/>
+              <line x1="8" y1="32.4" x2="56" y2="32.4" stroke="#C9A45C" stroke-width="0.6" stroke-dasharray="1.5 1.5"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M13 25.9L22.5 21.4V34.2H38C46.2 34.2 52 38.2 52 44.1C52 50.1 46 54 38 54H16C14.343 54 13 52.657 13 51V25.9ZM22.5 40.8V46.8H37.5C41.2 46.8 43.2 45.6 43.2 43.8C43.2 42 41.2 40.8 37.5 40.8H22.5Z" fill="#111111"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M13 13C13 11.343 14.343 10 16 10H36.5C44.1 10 49.5 14.3 49.5 20.3C49.5 26.3 44.1 30.6 36.5 30.6H26.2V24H35.8C39.2 24 41 22.6 41 20.8C41 19 39.2 17.8 35.8 17.8H22.5L13 22.3V13Z" fill="#315CF5"/>
+            </svg>
+          </div>
+          <div class="logo-footer">
+            <strong>Monogram Construction Grid</strong>
+            <span>64×64px · 3.6u Portal Cut</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-white" style="min-height:220px;">
+            <div class="clearspace-frame">
+              <span class="clearspace-tag">1X CLEAR SPACE (X = Cap Height)</span>
+              <svg width="240" height="59" viewBox="0 0 260 64" fill="none">
+                <g transform="translate(-3, 0)">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13 25.9L22.5 21.4V34.2H38C46.2 34.2 52 38.2 52 44.1C52 50.1 46 54 38 54H16C14.343 54 13 52.657 13 51V25.9ZM22.5 40.8V46.8H37.5C41.2 46.8 43.2 45.6 43.2 43.8C43.2 42 41.2 40.8 37.5 40.8H22.5Z" fill="#111111"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13 13C13 11.343 14.343 10 16 10H36.5C44.1 10 49.5 14.3 49.5 20.3C49.5 26.3 44.1 30.6 36.5 30.6H26.2V24H35.8C39.2 24 41 22.6 41 20.8C41 19 39.2 17.8 35.8 17.8H22.5L13 22.3V13Z" fill="#315CF5"/>
+                </g>
+                <g fill="#111111" fill-rule="evenodd" clip-rule="evenodd">
+                  <path transform="translate(66.0, 0)" d="M0 19H10.2C14.6 19 17.4 21.3 17.4 25.2C17.4 28.1 15.8 30.1 13.4 30.9C16.4 31.7 18.5 34.0 18.5 37.6C18.5 42.1 15.2 45 10.6 45H0V19ZM3.6 22.2V29.6H9.8C12.2 29.6 13.7 28.3 13.7 25.9C13.7 23.5 12.2 22.2 9.8 22.2H3.6ZM3.6 32.8V41.8H10.4C13.1 41.8 14.7 40.2 14.7 37.3C14.7 34.4 13.1 32.8 10.4 32.8H3.6Z"/>
+                  <path transform="translate(89.1, 0)" d="M0 19H10.4C15.1 19 18.0 21.8 18.0 26.6C18.0 30.5 15.8 33.1 12.4 34.0L18.8 45H14.5L8.6 34.3H3.6V45H0V19ZM3.6 22.2V31.1H10.0C12.7 31.1 14.3 29.5 14.3 26.65C14.3 23.8 12.7 22.2 10.0 22.2H3.6Z"/>
+                  <path transform="translate(110.3, 0)" d="M8.1 19H12.3L20.4 45H16.7L14.74 38.7H5.66L3.7 45H0L8.1 19ZM10.2 24.14L6.66 35.5H13.74L10.2 24.14Z"/>
+                  <path transform="translate(133.9, 0)" d="M0 19H3.9L15.4 38.6V19H19.0V45H15.1L3.6 25.4V45H0V19Z"/>
+                  <path transform="translate(157.9, 0)" d="M0 19H8.6C15.2 19 19.2 24.0 19.2 32.0C19.2 40.0 15.2 45 8.6 45H0V19ZM3.6 22.2V41.8H8.4C13.0 41.8 15.4 38.1 15.4 32.0C15.4 25.9 13.0 22.2 8.4 22.2H3.6Z"/>
+                  <path transform="translate(181.1, 0)" d="M11.2 18.5C17.39 18.5 22.4 24.54 22.4 32.0C22.4 39.46 17.39 45.5 11.2 45.5C5.01 45.5 0 39.46 0 32.0C0 24.54 5.01 18.5 11.2 18.5ZM11.2 21.8C7.11 21.8 3.8 26.37 3.8 32.0C3.8 37.63 7.11 42.2 11.2 42.2C15.29 42.2 18.6 37.63 18.6 32.0C18.6 26.37 15.29 21.8 11.2 21.8Z"/>
+                  <path transform="translate(207.9, 0)" d="M0 19H10.4C15.1 19 18.0 21.8 18.0 26.6C18.0 30.5 15.8 33.1 12.4 34.0L18.8 45H14.5L8.6 34.3H3.6V45H0V19ZM3.6 22.2V31.1H10.0C12.7 31.1 14.3 29.5 14.3 26.65C14.3 23.8 12.7 22.2 10.0 22.2H3.6Z"/>
+                  <path transform="translate(229.1, 0)" d="M8.1 19H12.3L20.4 45H16.7L14.74 38.7H5.66L3.7 45H0L8.1 19ZM10.2 24.14L6.66 35.5H13.74L10.2 24.14Z"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="logo-footer">
+            <strong>Clear Space &amp; Minimum Size</strong>
+            <span>Min: 120px digital · 30mm print</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deliverable Matrix: Primary, Secondary, Monogram, B&W, Light, Dark -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-white">
+            <img src="logos/brandora-primary-light.svg" alt="Primary Logo Light" style="width:260px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>1. Primary Logo — Light Background</strong>
+            <span>brandora-primary-light.svg</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-dark">
+            <img src="logos/brandora-primary-dark.svg" alt="Primary Logo Dark" style="width:260px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>2. Primary Logo — Dark Background</strong>
+            <span>brandora-primary-dark.svg</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-mist" style="min-height:200px;">
+            <img src="logos/brandora-secondary-light.svg" alt="Secondary Stacked Logo Light" style="width:260px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>3. Secondary Stacked Logo — Light</strong>
+            <span>brandora-secondary-light.svg</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-dark" style="min-height:200px;">
+            <img src="logos/brandora-secondary-dark.svg" alt="Secondary Stacked Logo Dark" style="width:260px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>4. Secondary Stacked Logo — Dark</strong>
+            <span>brandora-secondary-dark.svg</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-white">
+            <img src="logos/brandora-bw-black.svg" alt="Black and White Logo" style="width:245px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>5. Monochrome Black Logo</strong>
+            <span>brandora-bw-black.svg</span>
+          </div>
+        </div>
+
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-cobalt">
+            <img src="logos/brandora-bw-white.svg" alt="White Logo" style="width:245px; height:auto;" />
+          </div>
+          <div class="logo-footer">
+            <strong>6. Monochrome White / Brand Overlay</strong>
+            <span>brandora-bw-white.svg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standalone B Monogram Variations -->
+      <div class="grid-4">
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-white" style="min-height:130px;">
+            <img src="logos/brandora-monogram.svg" alt="B Monogram Light" width="68" height="68" />
+          </div>
+          <div class="logo-footer"><strong>B Monogram Light</strong><span>#315CF5 + #111111</span></div>
+        </div>
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-dark" style="min-height:130px;">
+            <img src="logos/brandora-monogram-dark.svg" alt="B Monogram Dark" width="68" height="68" />
+          </div>
+          <div class="logo-footer"><strong>B Monogram Dark</strong><span>#4B74FF + #FFFFFF</span></div>
+        </div>
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-mist" style="min-height:130px;">
+            <img src="logos/brandora-monogram-mono-black.svg" alt="B Monogram Mono Black" width="68" height="68" />
+          </div>
+          <div class="logo-footer"><strong>Monogram Black</strong><span>#111111</span></div>
+        </div>
+        <div class="logo-tile">
+          <div class="logo-canvas canvas-dark" style="min-height:130px;">
+            <img src="logos/brandora-monogram-mono-white.svg" alt="B Monogram Mono White" width="68" height="68" />
+          </div>
+          <div class="logo-footer"><strong>Monogram White</strong><span>#FFFFFF</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Colour System -->
+  <section id="colors" class="section">
+    <div class="container">
+      <div class="overline">03 · Colour System</div>
+      <h2 class="section-title">Precision Neutrals, Cobalt &amp; Champagne Gold</h2>
+      <p class="section-lead">
+        Click any core swatch to copy its HEX code. Light mode prioritizes pure white clarity and cool Mist surfaces; Dark mode calibrates slate-obsidian layers with lifted accents for high-contrast accessibility.
+      </p>
+
+      <div class="grid-3" style="margin-bottom:36px;">
+        <div class="swatch-card" onclick="copyHex('#FFFFFF')">
+          <div class="swatch-color" style="background:#FFFFFF; border-bottom:1px solid #ECEEF2;">
+            <span class="swatch-badge">Primary Bg</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Pure Canvas</div>
+            <div class="swatch-hex">#FFFFFF · RGB(255, 255, 255)</div>
+            <div class="swatch-role">Primary page canvas, elevated cards, dark-surface text</div>
+          </div>
+        </div>
+
+        <div class="swatch-card" onclick="copyHex('#111111')">
+          <div class="swatch-color" style="background:#111111;">
+            <span class="swatch-badge">Primary Text</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Obsidian Ink</div>
+            <div class="swatch-hex">#111111 · RGB(17, 17, 17)</div>
+            <div class="swatch-role">Primary typography, contrast buttons, luxury print stock</div>
+          </div>
+        </div>
+
+        <div class="swatch-card" onclick="copyHex('#F5F6F8')">
+          <div class="swatch-color" style="background:#F5F6F8; border-bottom:1px solid #E2E5EB;">
+            <span class="swatch-badge">Secondary Bg</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Cool Mist</div>
+            <div class="swatch-hex">#F5F6F8 · RGB(245, 246, 248)</div>
+            <div class="swatch-role">Secondary surfaces, inputs, subtle UI containers</div>
+          </div>
+        </div>
+
+        <div class="swatch-card" onclick="copyHex('#315CF5')">
+          <div class="swatch-color" style="background:#315CF5;">
+            <span class="swatch-badge">Primary Accent</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Brandora Cobalt</div>
+            <div class="swatch-hex">#315CF5 · RGB(49, 92, 245)</div>
+            <div class="swatch-role">Primary CTAs, links, active states, Upper Discovery Wing</div>
+          </div>
+        </div>
+
+        <div class="swatch-card" onclick="copyHex('#C9A45C')">
+          <div class="swatch-color" style="background:#C9A45C;">
+            <span class="swatch-badge">Premium Accent</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Champagne Gold</div>
+            <div class="swatch-hex">#C9A45C · RGB(201, 164, 92)</div>
+            <div class="swatch-role">Verified brand badges, luxury edits, editorial hairlines</div>
+          </div>
+        </div>
+
+        <div class="swatch-card" onclick="copyHex('#6B7280')">
+          <div class="swatch-color" style="background:#6B7280;">
+            <span class="swatch-badge">Secondary Text</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">Neutral Slate</div>
+            <div class="swatch-hex">#6B7280 · RGB(107, 114, 128)</div>
+            <div class="swatch-role">Supporting copy, metadata, captions, inactive nav</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Button States -->
+      <div class="card" style="margin-bottom:28px;">
+        <div class="overline">Interactive Controls</div>
+        <h3 style="margin-bottom:8px;">Button Hierarchy &amp; Hover States</h3>
+        <p style="margin:0 0 20px 0; font-size:14px; color:var(--text-secondary);">Hover and press each button to preview live token transitions in the active theme.</p>
+        <div class="btn-demo-row">
+          <button class="b-btn b-btn-primary" type="button">Primary Cobalt CTA</button>
+          <button class="b-btn b-btn-dark" type="button">Secondary Contrast</button>
+          <button class="b-btn b-btn-secondary" type="button">Subtle Surface</button>
+          <button class="b-btn b-btn-ghost" type="button">Ghost Action</button>
+          <button class="b-btn b-btn-gold" type="button">Verified Gold</button>
+          <button class="b-btn b-btn-disabled" type="button" disabled>Disabled State</button>
+        </div>
+      </div>
+
+      <!-- Full Light & Dark Mode Token Table -->
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table class="token-table">
+          <thead>
+            <tr>
+              <th>Semantic Token</th>
+              <th>Light Mode</th>
+              <th>Dark Mode</th>
+              <th>Application</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--bg-primary</code></td>
+              <td><span class="chip"><span class="dot" style="background:#FFFFFF;"></span>#FFFFFF</span></td>
+              <td><span class="chip"><span class="dot" style="background:#0B0D12;"></span>#0B0D12</span></td>
+              <td>Root canvas background</td>
+            </tr>
+            <tr>
+              <td><code>--bg-secondary</code></td>
+              <td><span class="chip"><span class="dot" style="background:#F5F6F8;"></span>#F5F6F8</span></td>
+              <td><span class="chip"><span class="dot" style="background:#12151C;"></span>#12151C</span></td>
+              <td>Section &amp; side-panel surface</td>
+            </tr>
+            <tr>
+              <td><code>--bg-tertiary</code></td>
+              <td><span class="chip"><span class="dot" style="background:#ECEEF2;"></span>#ECEEF2</span></td>
+              <td><span class="chip"><span class="dot" style="background:#1A1E28;"></span>#1A1E28</span></td>
+              <td>Hover pills &amp; input focus fill</td>
+            </tr>
+            <tr>
+              <td><code>--border-default</code></td>
+              <td><span class="chip"><span class="dot" style="background:#E2E5EB;"></span>#E2E5EB</span></td>
+              <td><span class="chip"><span class="dot" style="background:#2A3040;"></span>#2A3040</span></td>
+              <td>Cards, tables &amp; form inputs</td>
+            </tr>
+            <tr>
+              <td><code>--accent-primary</code> / Hover</td>
+              <td><span class="chip"><span class="dot" style="background:#315CF5;"></span>#315CF5 → #244CE0</span></td>
+              <td><span class="chip"><span class="dot" style="background:#4B74FF;"></span>#4B74FF → #5E84FF</span></td>
+              <td>Primary actions &amp; links</td>
+            </tr>
+            <tr>
+              <td><code>--accent-gold</code> / Hover</td>
+              <td><span class="chip"><span class="dot" style="background:#C9A45C;"></span>#C9A45C → #B58E44</span></td>
+              <td><span class="chip"><span class="dot" style="background:#D4B26E;"></span>#D4B26E → #E0C284</span></td>
+              <td>Verified brand seals &amp; premium cues</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Typography System -->
+  <section id="typography" class="section">
+    <div class="container">
+      <div class="overline">04 · Typography System</div>
+      <h2 class="section-title">Plus Jakarta Sans &amp; Inter</h2>
+      <p class="section-lead">
+        Headings use <strong>Plus Jakarta Sans</strong> for modern geometric presence; body text and high-density offer comparisons use <strong>Inter</strong>, with <strong>Inter Medium (500)</strong> calibrated for interactive buttons.
+      </p>
+
+      <div class="grid-3" style="margin-bottom:32px;">
+        <div class="card-muted">
+          <div class="overline">Headings &amp; Display</div>
+          <div style="font-family:var(--font-display); font-size:32px; font-weight:700; letter-spacing:-0.02em; margin-bottom:8px;">Plus Jakarta Sans</div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">Weights 600 &amp; 700 · Tight negative tracking (-0.015em to -0.03em) for crisp editorial authority.</p>
+        </div>
+        <div class="card-muted">
+          <div class="overline">Body &amp; Comparison UI</div>
+          <div style="font-family:var(--font-body); font-size:32px; font-weight:400; margin-bottom:8px;">Inter Regular</div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">Weight 400 · Generous 1.55–1.60 line height with tabular numerals for effortless product comparison.</p>
+        </div>
+        <div class="card-muted">
+          <div class="overline">Buttons &amp; Controls</div>
+          <div style="font-family:var(--font-body); font-size:32px; font-weight:500; margin-bottom:8px;">Inter Medium</div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">Weight 500 · Balanced optical density on high-contrast Cobalt, Obsidian, and Mist buttons.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="type-row">
+          <div class="type-meta"><strong>Display XL</strong>Plus Jakarta Sans 700<br/>56px (3.5rem) · LH 1.08 · -0.03em</div>
+          <div style="font-family:var(--font-display); font-size:48px; font-weight:700; letter-spacing:-0.03em; line-height:1.08;">Global Brand Discovery</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><strong>H1 — Page Title</strong>Plus Jakarta Sans 700<br/>36px (2.25rem) · LH 1.18 · -0.02em</div>
+          <div style="font-family:var(--font-display); font-size:36px; font-weight:700; letter-spacing:-0.02em; line-height:1.18;">Every Official Brand, Connected</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><strong>H2 — Section Heading</strong>Plus Jakarta Sans 600<br/>28px (1.75rem) · LH 1.24 · -0.015em</div>
+          <div style="font-family:var(--font-display); font-size:28px; font-weight:600; letter-spacing:-0.015em; line-height:1.24;">Curated Categories &amp; Verified Offers</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><strong>H3 — Module Title</strong>Plus Jakarta Sans 600<br/>22px (1.375rem) · LH 1.30 · -0.01em</div>
+          <div style="font-family:var(--font-display); font-size:22px; font-weight:600; letter-spacing:-0.01em; line-height:1.30;">Compare Direct Pricing Across Regions</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><strong>Body MD — Default</strong>Inter 400<br/>16px (1rem) · LH 1.60 · 0em</div>
+          <div style="font-size:16px; color:var(--text-secondary); line-height:1.6;">Explore verified collections from global flagship houses and independent creators, compare real-time offers, and connect straight to official brand storefronts.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta"><strong>Button MD / Overline</strong>Inter 500 (14px) / 600 (11px)<br/>Tracking 0em / +0.10em</div>
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+            <span class="overline" style="margin:0;">VERIFIED OFFICIAL PARTNER</span>
+            <button class="b-btn b-btn-primary" type="button">Visit Official Website →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Brand Applications (All 10 Mockups) -->
+  <section id="applications" class="section">
+    <div class="container">
+      <div class="overline">05 · Brand Applications</div>
+      <h2 class="section-title">10 Identity Application Mockups</h2>
+      <p class="section-lead">
+        Conceptual brand identity mockups demonstrating how BRANDORA’s logo suite, colour palette, and typography translate consistently across web, mobile, print, corporate, and campaign surfaces.
+      </p>
+
+      <!-- 1. Website Header -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">01</span> Website Header</div>
+          <span class="mockup-note">Identity header concept · Sticky 70px navigation bar</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="browser-frame">
+            <div class="browser-chrome">
+              <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
+              <div class="url-bar">https://brandora.com</div>
+            </div>
+            <div class="app-header-bar">
+              <img src="logos/brandora-primary-light.svg" alt="BRANDORA Header Logo" style="height:34px; width:auto;" />
+              <div class="header-search">
+                <span>⌕</span>
+                <span>Search global brands, products, or categories…</span>
+              </div>
+              <div class="header-nav">
+                <span>Discover</span>
+                <span class="muted">Brands</span>
+                <span class="muted">Compare</span>
+                <span class="muted">For Partners</span>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:13px; font-weight:500; color:#111111;">Sign in</span>
+                <span style="background:#315CF5; color:#FFFFFF; font-size:13px; font-weight:500; padding:8px 16px; border-radius:9px;">Explore Brands</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Website Favicon -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">02</span> Website Favicon</div>
+          <span class="mockup-note">Tested at 16px, 32px, and 64px across light &amp; dark browser tabs</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="grid-2">
+            <div>
+              <div class="tab-strip light">
+                <div class="browser-tab active">
+                  <img src="logos/favicon.svg" width="16" height="16" alt="Favicon 16px" />
+                  <span>BRANDORA — Discover</span>
+                </div>
+                <div class="browser-tab inactive">
+                  <span style="width:14px; height:14px; border-radius:4px; background:#CBD0D9; display:inline-block;"></span>
+                  <span>Official Brands</span>
+                </div>
+              </div>
+              <div style="background:#FFFFFF; border:1px solid #E2E5EB; border-top:none; border-radius:0 0 12px 12px; padding:20px; display:flex; align-items:center; gap:20px; color:#111111;">
+                <img src="logos/favicon.svg" width="64" height="64" alt="64px" />
+                <img src="logos/favicon.svg" width="32" height="32" alt="32px" />
+                <img src="logos/favicon.svg" width="16" height="16" alt="16px" />
+                <span style="font-size:12px; color:#6B7280; font-family:var(--font-mono);">64px · 32px · 16px</span>
+              </div>
+            </div>
+            <div>
+              <div class="tab-strip dark">
+                <div class="browser-tab active">
+                  <img src="logos/favicon.svg" width="16" height="16" alt="Favicon Dark Tab" />
+                  <span>BRANDORA — Discover</span>
+                </div>
+                <div class="browser-tab inactive">
+                  <span style="width:14px; height:14px; border-radius:4px; background:#3C4459; display:inline-block;"></span>
+                  <span>Compare Offers</span>
+                </div>
+              </div>
+              <div style="background:#0B0D12; border:1px solid #2A3040; border-top:none; border-radius:0 0 12px 12px; padding:20px; color:#9CA3AF; font-size:13px;">
+                High-contrast Cobalt tile ensures crisp legibility in both Light &amp; Dark OS browser chrome.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Mobile Application Icon -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">03</span> Mobile Application Icon</div>
+          <span class="mockup-note">iOS &amp; Android adaptive squircle (Primary Cobalt &amp; Obsidian Pro Dark)</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="phone-dock">
+            <div class="icon-slot">
+              <img src="logos/app-icon.svg" width="112" height="112" alt="BRANDORA Cobalt App Icon" style="border-radius:26px; box-shadow:0 16px 36px rgba(49,92,245,0.35);" />
+              <span class="icon-label">BRANDORA (Default)</span>
+            </div>
+            <div class="icon-slot">
+              <!-- Dark Obsidian Edition App Icon -->
+              <svg width="112" height="112" viewBox="0 0 64 64" fill="none" style="border-radius:26px; box-shadow:0 16px 36px rgba(0,0,0,0.45);">
+                <rect width="64" height="64" rx="15" fill="#161A23"/>
+                <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="#C9A45C" stroke-opacity="0.45" stroke-width="1.5"/>
+                <g transform="translate(7.6, 8) scale(0.75)">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13 25.9L22.5 21.4V34.2H38C46.2 34.2 52 38.2 52 44.1C52 50.1 46 54 38 54H16C14.343 54 13 52.657 13 51V25.9ZM22.5 40.8V46.8H37.5C41.2 46.8 43.2 45.6 43.2 43.8C43.2 42 41.2 40.8 37.5 40.8H22.5Z" fill="#FFFFFF"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13 13C13 11.343 14.343 10 16 10H36.5C44.1 10 49.5 14.3 49.5 20.3C49.5 26.3 44.1 30.6 36.5 30.6H26.2V24H35.8C39.2 24 41 22.6 41 20.8C41 19 39.2 17.8 35.8 17.8H22.5L13 22.3V13Z" fill="#4B74FF"/>
+                </g>
+              </svg>
+              <span class="icon-label">BRANDORA (Dark Pro)</span>
+            </div>
+            <div class="icon-slot">
+              <div style="width:112px; height:112px; border-radius:26px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 16px 36px rgba(0,0,0,0.25);">
+                <img src="logos/brandora-monogram.svg" width="68" height="68" alt="Light Tile Icon" />
+              </div>
+              <span class="icon-label">BRANDORA (Light Tile)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Social Media Profile -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">04</span> Social Media Profile</div>
+          <span class="mockup-note">LinkedIn · X · Instagram official account framing</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="social-card">
+            <div class="social-banner">
+              <div>
+                <div style="font-size:10px; letter-spacing:0.16em; color:#D4B26E; font-weight:600; margin-bottom:6px;">GLOBAL BRAND DISCOVERY</div>
+                <div style="font-family:var(--font-display); font-size:24px; font-weight:700; letter-spacing:-0.02em;">Discover. Compare. Connect. Shop.</div>
+              </div>
+              <img src="logos/brandora-bw-white.svg" alt="Banner Logo" style="height:28px; opacity:0.85;" />
+            </div>
+            <div class="social-body">
+              <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:14px;">
+                <div class="social-avatar">
+                  <img src="logos/brandora-monogram.svg" width="52" height="52" alt="Social Avatar" />
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <span style="padding:8px 16px; border-radius:9999px; background:#315CF5; color:#FFFFFF; font-size:13px; font-weight:500;">Follow</span>
+                  <span style="padding:8px 16px; border-radius:9999px; background:#F5F6F8; border:1px solid #E2E5EB; color:#111111; font-size:13px; font-weight:500;">Visit Official Site</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="font-family:var(--font-display); font-size:20px;">BRANDORA</strong>
+                <span style="background:#EEF2FF; color:#315CF5; font-size:11px; font-weight:600; padding:2px 8px; border-radius:9999px;">Official</span>
+              </div>
+              <div style="font-size:13px; color:#6B7280; margin-bottom:10px;">@brandora · Global Technology &amp; Brand Discovery Platform</div>
+              <p style="margin:0 0 12px 0; font-size:14px; color:#111111;">Discover global and emerging brands, compare verified offers, and connect directly with official storefronts — all in one place.</p>
+              <div style="font-size:12px; color:#6B7280; display:flex; gap:18px;">
+                <span><strong style="color:#111111;">2,400+</strong> Verified Brands</span>
+                <span><strong style="color:#111111;">48</strong> Markets</span>
+                <span style="color:#315CF5; font-weight:500;">brandora.com</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Business Card -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">05</span> Business Card</div>
+          <span class="mockup-note">3.5" × 2" matte Obsidian front &amp; crisp cotton-white back</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="grid-2">
+            <div class="biz-card biz-front">
+              <img src="logos/brandora-secondary-dark.svg" alt="Business Card Front" style="width:210px; height:auto;" />
+            </div>
+            <div class="biz-card biz-back">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <img src="logos/brandora-primary-light.svg" alt="Business Card Back Logo" style="height:26px; width:auto;" />
+                <span style="font-size:10px; letter-spacing:0.1em; color:#C9A45C; font-weight:600;">PARTNERSHIPS</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div>
+                  <div style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#111111;">Elena Vance</div>
+                  <div style="font-size:12px; color:#6B7280; margin-bottom:12px;">VP, Global Brand Partnerships</div>
+                  <div style="font-size:11.5px; color:#111111; line-height:1.65;">
+                    elena.vance@brandora.com<br/>
+                    +44 20 7946 0821 · London · New York · Dubai<br/>
+                    <span style="color:#315CF5; font-weight:500;">www.brandora.com</span>
+                  </div>
+                </div>
+                <div style="width:44px; height:44px; border:1px solid #E2E5EB; border-radius:8px; background:#F5F6F8; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:9px; color:#6B7280;">QR</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Email Signature -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">06</span> Email Signature</div>
+          <span class="mockup-note">HTML-safe corporate signature with Champagne Gold divider</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="email-frame">
+            <div style="font-size:14px; color:#6B7280; margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid #ECEEF2;">
+              Best regards,<br/>Thank you for partnering with BRANDORA on your global flagship launch.
+            </div>
+            <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+              <img src="logos/brandora-monogram.svg" width="52" height="52" alt="Email Monogram" />
+              <div style="width:2px; height:58px; background:linear-gradient(180deg, #315CF5, #C9A45C); border-radius:2px;"></div>
+              <div>
+                <div style="font-family:var(--font-display); font-size:16px; font-weight:700; color:#111111;">Marcus Thorne</div>
+                <div style="font-size:13px; color:#6B7280; margin-bottom:6px;">Head of Brand Experience · <strong style="color:#111111;">BRANDORA</strong></div>
+                <div style="font-size:12px; color:#6B7280;">
+                  <span style="color:#315CF5;">marcus@brandora.com</span> · +1 (415) 890-4410 · <span style="color:#315CF5;">brandora.com</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px; padding-top:12px; border-top:1px solid #ECEEF2; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#6B7280;">
+              <span>Discover. Compare. Connect. Shop.</span>
+              <span style="color:#C9A45C; font-weight:600;">Official Global Brand Discovery Platform</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Advertising Banner -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">07</span> Advertising Banner</div>
+          <span class="mockup-note">Wide editorial leaderboard + 1:1 social performance unit</span>
+        </div>
+        <div class="mockup-stage">
+          <!-- Wide Leaderboard -->
+          <div style="background:#0B0D12; color:#FFFFFF; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:24px; border:1px solid #2A3040;">
+            <div style="display:flex; align-items:center; gap:20px;">
+              <img src="logos/brandora-monogram-dark.svg" width="46" height="46" alt="Ad Monogram" />
+              <div>
+                <div style="font-size:10px; letter-spacing:0.12em; color:#D4B26E; font-weight:600;">DISCOVER · COMPARE · CONNECT · SHOP</div>
+                <div style="font-family:var(--font-display); font-size:22px; font-weight:700;">One platform. Every official brand.</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <span style="font-size:13px; color:#9CA3AF;">Verified offers worldwide</span>
+              <span style="background:#315CF5; color:#FFFFFF; padding:10px 20px; border-radius:10px; font-size:13px; font-weight:500;">Discover Brands →</span>
+            </div>
+          </div>
+
+          <!-- 1:1 Light Editorial Card -->
+          <div style="max-width:400px; margin:0 auto; background:#FFFFFF; color:#111111; border:1px solid #E2E5EB; border-radius:16px; padding:28px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+              <img src="logos/brandora-primary-light.svg" alt="Ad Light Logo" style="height:26px;" />
+              <span style="font-size:10px; font-weight:600; color:#C9A45C; background:#FAF6EE; padding:4px 10px; border-radius:9999px; border:1px solid rgba(201,164,92,0.35);">CURATED EDIT</span>
+            </div>
+            <div style="font-family:var(--font-display); font-size:26px; font-weight:700; letter-spacing:-0.02em; line-height:1.18; margin-bottom:12px;">
+              Compare official brand offers in seconds.
+            </div>
+            <p style="font-size:14px; color:#6B7280; margin:0 0 22px 0;">From global icons to independent design studios — always verified, always direct.</p>
+            <div style="background:#F5F6F8; border:1px solid #E2E5EB; border-radius:12px; padding:14px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:12px; font-weight:600;">Studio Nord · Flagship</div>
+                <div style="font-size:11px; color:#6B7280;">Official Store · Ships Globally</div>
+              </div>
+              <span style="background:#315CF5; color:#FFFFFF; font-size:12px; font-weight:500; padding:7px 12px; border-radius:8px;">Visit Site</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Brand Presentation Cover -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">08</span> Brand Presentation Cover</div>
+          <span class="mockup-note">16:9 Investor &amp; Partner Keynote Slide</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="deck-slide">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <img src="logos/brandora-primary-dark.svg" alt="Deck Logo" style="height:34px;" />
+              <span style="font-size:11px; font-weight:600; letter-spacing:0.12em; color:#D4B26E; border:1px solid rgba(212,178,110,0.38); padding:5px 12px; border-radius:9999px;">BRAND IDENTITY · 2026</span>
+            </div>
+            <div>
+              <div style="font-size:12px; letter-spacing:0.14em; color:#4B74FF; font-weight:600; margin-bottom:14px;">GLOBAL BRAND DISCOVERY &amp; SHOPPING INFRASTRUCTURE</div>
+              <div style="font-family:var(--font-display); font-size:44px; font-weight:700; letter-spacing:-0.03em; line-height:1.1; max-width:740px;">
+                Connecting the world’s shoppers directly with official brands.
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.12); padding-top:18px; font-size:13px; color:#9CA3AF;">
+              <span>Discover. Compare. Connect. Shop.</span>
+              <span>Confidential · Partner Overview</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Brand Dashboard -->
+      <div class="mockup-block">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">09</span> Brand Dashboard</div>
+          <span class="mockup-note">Partner &amp; Advertiser analytics UI identity concept</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="dash-shell">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <img src="logos/brandora-monogram.svg" width="32" height="32" alt="Dash Monogram" />
+                <div>
+                  <div style="font-family:var(--font-display); font-weight:700; font-size:16px;">Partner Discovery Console</div>
+                  <div style="font-size:12px; color:#6B7280;">Atelier Lumière · Verified Global Brand</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="background:#FAF6EE; color:#9E7935; border:1px solid rgba(201,164,92,0.45); font-size:11px; font-weight:600; padding:5px 10px; border-radius:9999px;">★ Verified Official</span>
+                <span style="background:#315CF5; color:#FFFFFF; font-size:12px; font-weight:500; padding:7px 14px; border-radius:8px;">+ New Campaign</span>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="dash-kpi">
+                <div style="font-size:12px; color:#6B7280; margin-bottom:6px;">Brand Discovery Views</div>
+                <div style="font-family:var(--font-display); font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;">1,482,910</div>
+                <div style="font-size:12px; color:#10B981; font-weight:500; margin-top:4px;">↑ 18.4% vs last 30d</div>
+              </div>
+              <div class="dash-kpi">
+                <div style="font-size:12px; color:#6B7280; margin-bottom:6px;">Official Site Redirects</div>
+                <div style="font-family:var(--font-display); font-size:28px; font-weight:700; color:#315CF5; font-variant-numeric:tabular-nums;">214,680</div>
+                <div style="font-size:12px; color:#10B981; font-weight:500; margin-top:4px;">14.5% high-intent CTR</div>
+              </div>
+              <div class="dash-kpi">
+                <div style="font-size:12px; color:#6B7280; margin-bottom:6px;">Comparison Win Rate</div>
+                <div style="font-family:var(--font-display); font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;">68.2%</div>
+                <div style="font-size:12px; color:#C9A45C; font-weight:600; margin-top:4px;">Top 5% in Luxury Audio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Loading Screen -->
+      <div class="mockup-block" style="margin-bottom:0;">
+        <div class="mockup-header">
+          <div class="mockup-title"><span class="mockup-num">10</span> Loading Screen</div>
+          <span class="mockup-note">Animated splash &amp; transition states (Dark &amp; Light)</span>
+        </div>
+        <div class="mockup-stage">
+          <div class="grid-2">
+            <div class="splash-card" style="background:#0B0D12; color:#FFFFFF; border:1px solid #2A3040;">
+              <div class="pulse-ring" style="background:rgba(49,92,245,0.14); border:1px solid rgba(75,116,255,0.35);">
+                <img src="logos/brandora-monogram-dark.svg" width="56" height="56" alt="Loading Dark" />
+              </div>
+              <img src="logos/brandora-bw-white.svg" alt="BRANDORA" style="height:24px; opacity:0.95;" />
+              <div class="progress-track"><div class="progress-fill"></div></div>
+              <div style="font-size:11px; letter-spacing:0.14em; color:#9CA3AF; text-transform:uppercase;">Discover · Compare · Connect · Shop</div>
+            </div>
+
+            <div class="splash-card" style="background:#FFFFFF; color:#111111; border:1px solid #E2E5EB;">
+              <div class="pulse-ring" style="background:#EEF2FF; border:1px solid rgba(49,92,245,0.22);">
+                <img src="logos/brandora-monogram.svg" width="56" height="56" alt="Loading Light" />
+              </div>
+              <img src="logos/brandora-bw-black.svg" alt="BRANDORA" style="height:24px;" />
+              <div class="progress-track"><div class="progress-fill"></div></div>
+              <div style="font-size:11px; letter-spacing:0.14em; color:#6B7280; text-transform:uppercase;">Connecting Official Brands…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer style="padding:36px 0; text-align:center; font-size:13px; color:var(--text-secondary);">
+    <div class="container">
+      <strong>BRANDORA</strong> — Phase 1: Brand Identity System · Discover. Compare. Connect. Shop.
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☾' : '☀';
+      document.getElementById('themeLabel').textContent = isDark ? 'Dark Preview' : 'Light Preview';
+    }
+
+    function copyHex(hex) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(hex);
+      }
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Copied ' + hex;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>
