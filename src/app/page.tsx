@@ -15,6 +15,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { SponsoredPlacement } from "@/components/SponsoredPlacement";
 import { SponsoredAdSlot } from "@/components/SponsoredAdSlot";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { PersonalizedHomepageSections } from "@/components/PersonalizedHomepageSections";
 import { LinkButton } from "@/components/ui/Button";
 import { DealBadge, GoldBadge, SponsoredBadge } from "@/components/ui/Badge";
 
@@ -238,6 +239,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <PersonalizedHomepageSections />
+
       {/* 8. AI Shopping Assistant Preview */}
       <section className="py-12">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-7">
@@ -245,13 +248,13 @@ export default function HomePage() {
             <div className="max-w-xl">
               <p className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C9A45C]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Discovery Assistant Preview
+                BRANDORA Shopping Assistant
               </p>
               <h2 className="mb-2 font-heading text-2xl sm:text-[26px] font-bold text-white">
                 Explore with the BRANDORA Assistant
               </h2>
               <p className="text-sm leading-relaxed text-[#9CA3AF]">
-                Use the floating Discovery Assistant button in the bottom-right corner to search our local sample catalog organically. Full LLM &amp; Supabase vector discovery connects in Phase 4.
+                Use the floating Discovery Assistant button in the bottom-right corner to compare brands, search products organically, and jump straight to official stores.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

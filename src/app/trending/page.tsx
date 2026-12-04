@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import { BRANDS, CATEGORIES, PRODUCTS } from "@/data/catalog";
 import {
@@ -8,6 +9,14 @@ import { BrandCard } from "@/components/BrandCard";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { LinkButton } from "@/components/ui/Button";
+import { AffiliateProductShelf } from "@/components/AffiliateProductShelf";
+
+export const metadata: Metadata = {
+  title: "Trending Brands & Most-Explored Products | BRANDORA",
+  description:
+    "Explore fastest-rising global brands, popular product releases, and top categories ranked transparently by engagement and profile quality.",
+  alternates: { canonical: "/trending" },
+};
 
 export default function TrendingPage() {
   const trendingBrands = [...BRANDS]
@@ -92,6 +101,12 @@ export default function TrendingPage() {
       </section>
 
       <section>
+        <AffiliateProductShelf
+          trending
+          title="Trending Affiliate Partner Products"
+          sourceTag="trending"
+          className="mb-8"
+        />
         <h2 className="mb-5 font-heading text-2xl font-bold text-[#111111]">
           Popular Categories
         </h2>

@@ -2,49 +2,66 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Send, Sparkles, X } from "lucide-react";
+import { ExternalLink, Send, Sparkles, X, ShieldCheck } from "lucide-react";
 import type {
-  AssistantRecommendation,
-  AssistantResponse,
-  ExtractedShoppingIntent,
-} from "@/lib/discovery/assistant";
+  ExtractedNlIntent,
+  GroundedBrandMatch,
+  GroundedProductMatch,
+} from "@/lib/ai/engine";
 import { formatUsd } from "@/data/catalog";
 import { trackDiscoveryEvent } from "@/lib/analytics/trackClient";
 
 interface ChatMessage {
   role: "assistant" | "user";
   text: string;
-  extracted?: ExtractedShoppingIntent;
-  recommendations?: AssistantRecommendation[];
+  querySource?: string;
+  extracted?: ExtractedNlIntent;
+  recommendations?: GroundedProductMatch[];
+  alternativeBrands?: GroundedBrandMatch[];
 }
 
 export function AIShoppingAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [lastQuery, setLastQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: 'Hello — I am the BRANDORA Shopping Assistant. Ask for products by category, budget, or origin (e.g. "Headphones under $400" or "Find running shoes under $100"). I only return real catalog matches.',
+      text: "Hello — I am the BRANDORA AI Shopping Assistant. Ask for products or brands by category, country, budget, or alternatives (e.g., 'Find fashion brands in India' or 'Running shoes under $120'). Every result comes strictly from verified platform records.",
     },
   ]);
 
-  const handleSend = async (preset?: string) => {
+  const handleSend = async (
+    preset?: string,
+    filtersOverride?: Partial<ExtractedNlIntent>
+  ) => {
     const query = (preset ?? input).trim();
     if (!query || loading) return;
     if (!preset) setInput("");
+    setLastQuery(query);
 
-    setMessages((prev) => [...prev, { role: "user", text: query }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "user",
+        text: filtersOverride ? `${query} (adjusted filters)` : query,
+      },
+    ]);
     setLoading(true);
-    trackDiscoveryEvent({ eventType: "search_query", searchQuery: query, metadata: { source: "assistant" } });
+    trackDiscoveryEvent({
+      eventType: "search_query",
+      searchQuery: query,
+      metadata: { source: "ai_assistant" },
+    });
 
     try {
       const res = await fetch("/api/discovery/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, filters: filtersOverride }),
       });
-      const data = (await res.json()) as AssistantResponse & { error?: string };
+      const data = await res.json();
       if (!res.ok) {
         setMessages((prev) => [
           ...prev,
@@ -58,8 +75,10 @@ export function AIShoppingAssistant() {
         {
           role: "assistant",
           text: data.reply,
+          querySource: query,
           extracted: data.extracted,
-          recommendations: data.recommendations,
+          recommendations: data.recommendations ?? [],
+          alternativeBrands: data.alternativeBrands ?? [],
         },
       ]);
     } catch {
@@ -67,7 +86,7 @@ export function AIShoppingAssistant() {
         ...prev,
         {
           role: "assistant",
-          text: "Network error contacting the discovery assistant.",
+          text: "Network error contacting the AI discovery assistant.",
         },
       ]);
     } finally {
@@ -91,7 +110,7 @@ export function AIShoppingAssistant() {
         <div
           role="dialog"
           aria-label="BRANDORA AI Shopping Assistant"
-          className="fixed bottom-20 right-5 z-50 flex w-[min(410px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[#E2E5EB] bg-white shadow-2xl"
+          className="fixed bottom-20 right-5 z-50 flex w-[min(440px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[#E2E5EB] bg-white shadow-2xl"
         >
           <div className="flex items-center justify-between bg-[#0B0D12] px-4 py-3.5 text-white">
             <div>
@@ -99,7 +118,7 @@ export function AIShoppingAssistant() {
                 BRANDORA AI Shopping Assistant
               </p>
               <p className="text-[11px] text-[#9CA3AF]">
-                Grounded catalog recommendations · Never invents items
+                Real database discovery · Modifiable NLU filters
               </p>
             </div>
             <button
@@ -115,9 +134,11 @@ export function AIShoppingAssistant() {
           {/* Quick Example Prompts */}
           <div className="flex flex-wrap gap-1.5 border-b border-[#ECEEF2] bg-[#F5F6F8] px-3 py-2">
             {[
-              "Headphones under $400",
-              "Find running shoes under $100",
-              "Titanium watch",
+              "Find fashion brands in India",
+              "Show running shoes under $120",
+              "Find premium skincare products",
+              "Alternatives to Maison Solis",
+              "Find electronics brands from Japan",
             ].map((q) => (
               <button
                 key={q}
@@ -130,7 +151,7 @@ export function AIShoppingAssistant() {
             ))}
           </div>
 
-          <div className="h-72 space-y-3 overflow-y-auto bg-white p-4">
+          <div className="h-80 space-y-3 overflow-y-auto bg-white p-4">
             {messages.map((m, i) => (
               <div
                 key={i}
@@ -139,7 +160,7 @@ export function AIShoppingAssistant() {
                 }`}
               >
                 <div
-                  className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                  className={`max-w-[92%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                     m.role === "user"
                       ? "bg-[#315CF5] text-white"
                       : "border border-[#E2E5EB] bg-[#F5F6F8] text-[#111111]"
@@ -148,21 +169,61 @@ export function AIShoppingAssistant() {
                   {m.text}
                 </div>
 
-                {m.extracted && (m.extracted.category || m.extracted.maxPrice !== null) && (
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {m.extracted.category && (
-                      <span className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#315CF5]">
-                        Category: {m.extracted.category}
-                      </span>
-                    )}
-                    {m.extracted.maxPrice !== null && (
-                      <span className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-semibold text-[#9E7935]">
-                        Max: {formatUsd(m.extracted.maxPrice)}
-                      </span>
-                    )}
-                  </div>
-                )}
+                {/* Modifiable Extracted NLU Filter Chips */}
+                {m.extracted &&
+                  (m.extracted.category ||
+                    m.extracted.country ||
+                    m.extracted.maxPrice !== null) && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                      {m.extracted.category && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSend(m.querySource || lastQuery, {
+                              ...m.extracted,
+                              category: null,
+                            })
+                          }
+                          title="Click to clear category filter"
+                          className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#315CF5] hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          Category: {m.extracted.category} ×
+                        </button>
+                      )}
+                      {m.extracted.country && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSend(m.querySource || lastQuery, {
+                              ...m.extracted,
+                              country: null,
+                            })
+                          }
+                          title="Click to clear country filter"
+                          className="rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-semibold text-[#111111] hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          Origin: {m.extracted.country} ×
+                        </button>
+                      )}
+                      {m.extracted.maxPrice !== null && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSend(m.querySource || lastQuery, {
+                              ...m.extracted,
+                              maxPrice: null,
+                            })
+                          }
+                          title="Click to remove budget cap"
+                          className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-semibold text-[#9E7935] hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          Max: {m.extracted.currency} {m.extracted.maxPrice} ×
+                        </button>
+                      )}
+                    </div>
+                  )}
 
+                {/* Grounded Product Cards */}
                 {m.recommendations && m.recommendations.length > 0 && (
                   <div className="mt-2 flex w-full flex-col gap-2">
                     {m.recommendations.map((rec) => (
@@ -170,28 +231,56 @@ export function AIShoppingAssistant() {
                         key={rec.productId}
                         className="rounded-xl border border-[#E2E5EB] bg-white p-3 text-xs"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <Link
-                            href={`/products/${rec.slug}`}
-                            onClick={() => setOpen(false)}
-                            className="font-semibold text-[#111111] hover:text-[#315CF5]"
-                          >
-                            {rec.title}
-                          </Link>
-                          <span className="shrink-0 font-bold text-[#315CF5]">
-                            {formatUsd(rec.price)} {rec.currency}
-                          </span>
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E5EB] bg-[#F5F6F8] font-heading text-xs font-bold text-[#0F172A]">
+                            {rec.imageUrl ? (
+                              <img
+                                src={rec.imageUrl}
+                                alt={rec.title}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              rec.brandName.slice(0, 2).toUpperCase()
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                href={rec.productPath}
+                                onClick={() => setOpen(false)}
+                                className="font-semibold text-[#111111] hover:text-[#315CF5]"
+                              >
+                                {rec.title}
+                              </Link>
+                              <span className="shrink-0 font-bold text-[#315CF5]">
+                                {formatUsd(rec.price)} {rec.currency}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                              <Link
+                                href={`/brands/${rec.brandSlug}`}
+                                onClick={() => setOpen(false)}
+                                className="underline hover:text-[#111111]"
+                              >
+                                {rec.brandName}
+                              </Link>{" "}
+                              · {rec.availability}
+                              {rec.isSponsored && (
+                                <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-900">
+                                  SPONSORED
+                                </span>
+                              )}
+                            </p>
+                          </div>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#6B7280]">
-                          {rec.brandName} · {rec.reason}
-                        </p>
+
                         <div className="mt-2 flex items-center justify-between border-t border-[#ECEEF2] pt-2">
                           <Link
-                            href={`/products/${rec.slug}`}
+                            href={rec.productPath}
                             onClick={() => setOpen(false)}
                             className="text-[11px] font-medium text-[#6B7280] hover:text-[#111111]"
                           >
-                            Compare &amp; Specs
+                            Product Details
                           </Link>
                           <a
                             href={rec.officialStoreUrl}
@@ -213,11 +302,46 @@ export function AIShoppingAssistant() {
                     ))}
                   </div>
                 )}
+
+                {/* Grounded Brand / Alternative Brand Matches */}
+                {m.alternativeBrands && m.alternativeBrands.length > 0 && (
+                  <div className="mt-2 flex w-full flex-col gap-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                      Matching &amp; Alternative Brands
+                    </p>
+                    {m.alternativeBrands.map((b) => (
+                      <div
+                        key={b.brandId}
+                        className="flex items-center justify-between rounded-lg border border-[#E2E5EB] bg-[#F5F7FA] px-3 py-2 text-xs"
+                      >
+                        <div>
+                          <Link
+                            href={`/brands/${b.slug}`}
+                            onClick={() => setOpen(false)}
+                            className="inline-flex items-center gap-1 font-semibold text-[#0F172A] hover:underline"
+                          >
+                            {b.name}
+                            {b.isVerified && (
+                              <ShieldCheck className="h-3 w-3 text-[#315CF5]" />
+                            )}
+                          </Link>
+                          <p className="text-[10px] text-[#6B7280]">{b.country}</p>
+                        </div>
+                        <a
+                          href={b.officialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-medium text-[#315CF5] hover:underline"
+                        >
+                          Visit ↗
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
-            {loading && (
-              <p className="text-xs text-[#6B7280]">Searching catalog...</p>
-            )}
+            {loading && <p className="text-xs text-[#6B7280]">Searching catalog...</p>}
           </div>
 
           <form
@@ -231,7 +355,7 @@ export function AIShoppingAssistant() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask e.g. Find running shoes under $100..."
+              placeholder="Ask e.g. Find fashion brands in India..."
               aria-label="Ask AI Shopping Assistant"
               className="flex-1 rounded-lg border border-[#E2E5EB] bg-white px-3 py-2 text-xs text-[#111111] focus:border-[#315CF5] focus:outline-none"
             />

@@ -10,6 +10,8 @@ import { useFavorites } from "@/context/FavoritesContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { BrandCard } from "@/components/BrandCard";
 import { ProductCard } from "@/components/ProductCard";
+import { MfaEnrollmentCard } from "@/components/MfaEnrollmentCard";
+import { CustomerRewardsPanel } from "@/components/CustomerRewardsPanel";
 import { Button, LinkButton } from "@/components/ui/Button";
 
 interface CustomCollection {
@@ -59,6 +61,8 @@ export default function CustomerDashboardPage() {
     brand_updates: true,
     new_products: true,
     saved_availability: true,
+    price_drops: true,
+    mobile_push: true,
     account_security: true,
   });
   const [privacyConsent, setPrivacyConsent] = useState({
@@ -114,7 +118,9 @@ export default function CustomerDashboardPage() {
             setSelectedInterests(p.interests);
             setLocalInterests(p.interests);
           }
-          if (p.notification_preferences) setNotifPrefs(p.notification_preferences);
+          if (p.notification_preferences) {
+            setNotifPrefs((prev) => ({ ...prev, ...p.notification_preferences }));
+          }
           if (p.privacy_consent) setPrivacyConsent(p.privacy_consent);
         }
       }
@@ -372,6 +378,7 @@ export default function CustomerDashboardPage() {
           badge: recentProductList.length + recentBrandList.length,
         },
         { id: "notifications", label: "Notifications", badge: unreadCount || "" },
+        { id: "rewards", label: "Rewards & Price Alerts" },
         { id: "account", label: "Account, Preferences & Privacy" },
       ]}
       activeTab={tab}
@@ -851,6 +858,8 @@ export default function CustomerDashboardPage() {
                     <option value="USD">USD ($)</option>
                     <option value="EUR">EUR (€)</option>
                     <option value="GBP">GBP (£)</option>
+                    <option value="INR">INR (₹)</option>
+                    <option value="JPY">JPY (¥)</option>
                   </select>
                 </div>
                 <div>
@@ -911,13 +920,15 @@ export default function CustomerDashboardPage() {
                     ["brand_updates", "Brand updates"],
                     ["new_products", "New products"],
                     ["saved_availability", "Saved product availability"],
+                    ["price_drops", "Price drops on saved items"],
+                    ["mobile_push", "Mobile push alerts"],
                     ["account_security", "Important account alerts"],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key} className="flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
-                      checked={notifPrefs[key]}
+                      checked={Boolean(notifPrefs[key])}
                       onChange={(e) =>
                         setNotifPrefs((p) => ({ ...p, [key]: e.target.checked }))
                       }
@@ -997,6 +1008,8 @@ export default function CustomerDashboardPage() {
             </div>
           </form>
 
+          <MfaEnrollmentCard />
+
           {/* Data Export & Account Deletion */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-[#E2E5EB] bg-white p-6 space-y-3">
@@ -1041,6 +1054,11 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* REWARDS, PRICE ALERTS & COLLECTION SHARING */}
+      {tab === "rewards" && (
+        <CustomerRewardsPanel />
       )}
     </DashboardShell>
   );

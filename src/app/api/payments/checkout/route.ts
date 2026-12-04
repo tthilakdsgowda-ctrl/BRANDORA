@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import {
   createStripeCheckoutSession,
   isStripeConfigured,
@@ -27,15 +27,6 @@ import { recordAuditLog } from "@/lib/brand/serverHelpers";
  * Server computes subtotal + configured tax; never trusts browser prices.
  */
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
-
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -56,6 +47,22 @@ export async function POST(request: Request) {
       { error: "purpose must be 'subscription' or 'advertising'." },
       { status: 400 }
     );
+  }
+
+  let session;
+  let supabase;
+  if (purpose === "advertising") {
+    const authRes = await requireAdvertiserAccess();
+    if (authRes.errorResponse || !authRes.context) return authRes.errorResponse!;
+    session = authRes.context.session;
+    supabase = authRes.context.supabase;
+  } else {
+    const roleRes = await requireRole(["brand_owner", "admin"]);
+    if (roleRes.errorResponse || !roleRes.session) return roleRes.errorResponse;
+    session = roleRes.session;
+    const { createSupabaseServerClient } = await import("@/lib/supabase/server");
+    supabase = await createSupabaseServerClient();
+    if (!supabase) return supabaseNotConfiguredResponse();
   }
 
   const admin = createSupabaseAdminClient();
@@ -141,9 +148,9 @@ export async function POST(request: Request) {
       );
     }
 
-    brandId = camp.brand_id;
-    brandCountry = brandRel?.country ?? "United States";
-    brandName = brandRel?.name ?? "Brand";
+    brandId = camp.brand_id ?? "";
+    brandCountry = brandRel?.country ?? camp.target_country ?? "United States";
+    brandName = brandRel?.name ?? "Advertiser";
     subtotalCents = camp.budget_cents;
     currency = camp.currency ?? "USD";
     const fmtLabel =
@@ -220,13 +227,14 @@ export async function POST(request: Request) {
   }
 
   const tax = computeTaxBreakdown({ subtotalCents, taxRateBps });
-  const invoiceNumber = `INV-${Date.now()}-${brandId.slice(0, 6).toUpperCase()}`;
+  const invoicePrefix = (brandId || campaignId || session.userId).slice(0, 6).toUpperCase();
+  const invoiceNumber = `INV-${Date.now()}-${invoicePrefix}`;
 
   const { data: paymentRow, error: payErr } = await admin
     .from("payments")
     .insert({
       user_id: session.userId,
-      brand_id: brandId,
+      brand_id: brandId || null,
       campaign_id: campaignId,
       amount_cents: tax.totalCents,
       subtotal_cents: tax.subtotalCents,
@@ -291,7 +299,7 @@ export async function POST(request: Request) {
         .eq("id", paymentRow.id);
 
       await recordAuditLog(supabase, {
-        brandId,
+        brandId: brandId || undefined,
         action: `payment.${purpose}_stripe_initialized`,
         entityType: "payment",
         entityId: paymentRow.id,
@@ -334,7 +342,7 @@ export async function POST(request: Request) {
       .eq("id", paymentRow.id);
 
     await recordAuditLog(supabase, {
-      brandId,
+      brandId: brandId || undefined,
       action: `payment.${purpose}_razorpay_initialized`,
       entityType: "payment",
       entityId: paymentRow.id,

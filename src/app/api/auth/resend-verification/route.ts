@@ -2,8 +2,17 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseNotConfiguredResponse } from "@/lib/auth/session";
 import { isValidEmail } from "@/lib/validation/schemas";
+import { checkPublicRateLimit } from "@/lib/security/trust";
 
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (!checkPublicRateLimit(`resend:${ip}`, 5, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Too many verification resend attempts. Please wait 10 minutes." },
+      { status: 429 }
+    );
+  }
   const supabase = await createSupabaseServerClient();
   if (!supabase) return supabaseNotConfiguredResponse();
 

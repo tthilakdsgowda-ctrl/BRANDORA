@@ -6,6 +6,9 @@ import { useAuth } from "@/context/AuthContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { GoldBadge, SampleVerifiedBadge } from "@/components/ui/Badge";
+import { BrandAiStudio } from "@/components/BrandAiStudio";
+import { BrandPimConsole } from "@/components/BrandPimConsole";
+import { BrandIntelligencePanel } from "@/components/BrandIntelligencePanel";
 import { formatAdCurrency } from "@/lib/advertising/config";
 import type { SubscriptionPlanConfig } from "@/lib/payments/providerRouter";
 
@@ -530,9 +533,12 @@ export default function BrandDashboardPage() {
         { id: "profile", label: "Brand Profile" },
         { id: "products", label: "Product Management", badge: products.length },
         { id: "analytics", label: "Analytics" },
+        { id: "intelligence", label: "Intelligence & Competitors" },
         { id: "advertising", label: "Advertising" },
         { id: "subscriptions", label: "Subscriptions" },
         { id: "notifications", label: "Notifications", badge: unreadNotifs || "" },
+        { id: "ai", label: "AI Writing & Tags" },
+        { id: "pim", label: "PIM Bulk & Sync" },
         { id: "settings", label: "Account Settings" },
       ]}
       activeTab={tab}
@@ -912,6 +918,11 @@ export default function BrandDashboardPage() {
         </div>
       )}
 
+      {/* 4B. BRAND INTELLIGENCE & COMPETITOR BENCHMARKING */}
+      {tab === "intelligence" && ownedBrand && (
+        <BrandIntelligencePanel brandId={ownedBrand.id} brandName={ownedBrand.name} />
+      )}
+
       {/* 5. ADVERTISING */}
       {tab === "advertising" && (
         <div className="rounded-2xl border border-[#E2E5EB] bg-white p-6 space-y-4">
@@ -1210,6 +1221,20 @@ export default function BrandDashboardPage() {
             )}
           </div>
         </div>
+      )}
+
+      {/* AI BRAND WRITING & CATEGORIZATION */}
+      {tab === "ai" && (
+        <BrandAiStudio
+          brandId={ownedBrand?.id}
+          defaultBrandName={ownedBrand?.name ?? ""}
+          defaultCountry={ownedBrand?.country ?? ""}
+        />
+      )}
+
+      {/* PRODUCT INFORMATION MANAGEMENT (PIM) */}
+      {tab === "pim" && ownedBrand && (
+        <BrandPimConsole brandId={ownedBrand.id} />
       )}
     </DashboardShell>
   );

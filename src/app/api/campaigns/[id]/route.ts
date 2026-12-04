@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import {
   calculateCampaignPricing,
   computeCtrPercent,
@@ -14,22 +13,15 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, context: advCtx } = await requireAdvertiserAccess();
+  if (errorResponse || !advCtx) return errorResponse!;
+  const { session, supabase } = advCtx;
 
   const { id } = await context.params;
 
   const { data: campaign, error } = await supabase
     .from("campaigns")
-    .select(
-      "*, brands(id, owner_id, name, slug), advertisements(*), payments(*)"
-    )
+    .select("*, brands(id, owner_id, name, slug), advertisements(*), payments(*)")
     .eq("id", id)
     .single();
 
@@ -46,17 +38,22 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 
-  const [{ count: impressions }, { count: clicks }] = await Promise.all([
-    supabase
-      .from("impressions")
-      .select("id", { count: "exact", head: true })
-      .eq("campaign_id", id),
-    supabase
-      .from("clicks")
-      .select("id", { count: "exact", head: true })
-      .eq("campaign_id", id)
-      .eq("target_type", "advertisement"),
-  ]);
+  const [{ count: impressions }, { count: clicks }, { count: conversions }] =
+    await Promise.all([
+      supabase
+        .from("impressions")
+        .select("id", { count: "exact", head: true })
+        .eq("campaign_id", id),
+      supabase
+        .from("clicks")
+        .select("id", { count: "exact", head: true })
+        .eq("campaign_id", id)
+        .eq("target_type", "advertisement"),
+      supabase
+        .from("ad_conversion_events")
+        .select("id", { count: "exact", head: true })
+        .eq("campaign_id", id),
+    ]);
 
   const imp = impressions ?? 0;
   const clk = clicks ?? 0;
@@ -66,7 +63,9 @@ export async function GET(
     metrics: {
       impressions: imp,
       clicks: clk,
+      conversions: conversions ?? 0,
       ctrPercent: computeCtrPercent(clk, imp),
+      remainingBudgetCents: Math.max(0, (campaign.budget_cents ?? 0) - (campaign.spent_cents ?? 0)),
     },
   });
 }
@@ -75,14 +74,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, context: advCtx } = await requireAdvertiserAccess();
+  if (errorResponse || !advCtx) return errorResponse!;
+  const { session, supabase } = advCtx;
 
   const { id } = await context.params;
 
@@ -114,7 +108,21 @@ export async function PATCH(
 
   const action = typeof body.action === "string" ? body.action : "edit";
 
-  // 1. Pause campaign
+  if (action === "submit_review") {
+    const nextStatus = existing.payment_status === "confirmed" ? "under_review" : "pending_review";
+    const { data: updated, error } = await supabase
+      .from("campaigns")
+      .update({
+        campaign_status: nextStatus,
+        submitted_for_review_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ campaign: updated });
+  }
+
   if (action === "pause") {
     const { data: updated, error } = await supabase
       .from("campaigns")
@@ -125,13 +133,10 @@ export async function PATCH(
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    await supabase
-      .from("advertisements")
-      .update({ is_paused: true })
-      .eq("campaign_id", id);
+    await supabase.from("advertisements").update({ is_paused: true }).eq("campaign_id", id);
 
     await recordAuditLog(supabase, {
-      brandId: existing.brand_id,
+      brandId: existing.brand_id ?? undefined,
       action: "campaign.paused",
       entityType: "campaign",
       entityId: id,
@@ -139,12 +144,8 @@ export async function PATCH(
     return NextResponse.json({ campaign: updated });
   }
 
-  // 2. Resume campaign (STRICT: only if paid AND approved)
   if (action === "resume") {
-    if (
-      existing.payment_status !== "confirmed" ||
-      existing.approval_status !== "approved"
-    ) {
+    if (existing.payment_status !== "confirmed" || existing.approval_status !== "approved") {
       return NextResponse.json(
         {
           error:
@@ -153,23 +154,34 @@ export async function PATCH(
         { status: 403 }
       );
     }
+    if (new Date(existing.end_date).getTime() <= Date.now()) {
+      return NextResponse.json(
+        { error: "Campaign end date has passed. Renew the campaign to run again." },
+        { status: 400 }
+      );
+    }
+    if ((existing.spent_cents ?? 0) >= (existing.budget_cents ?? 0)) {
+      return NextResponse.json(
+        { error: "Campaign budget is exhausted. Renew or raise budget to resume." },
+        { status: 400 }
+      );
+    }
+
+    const nextStatus = new Date(existing.start_date).getTime() > Date.now() ? "scheduled" : "active";
 
     const { data: updated, error } = await supabase
       .from("campaigns")
-      .update({ campaign_status: "active" })
+      .update({ campaign_status: nextStatus })
       .eq("id", id)
       .select()
       .single();
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    await supabase
-      .from("advertisements")
-      .update({ is_paused: false })
-      .eq("campaign_id", id);
+    await supabase.from("advertisements").update({ is_paused: false }).eq("campaign_id", id);
 
     await recordAuditLog(supabase, {
-      brandId: existing.brand_id,
+      brandId: existing.brand_id ?? undefined,
       action: "campaign.resumed",
       entityType: "campaign",
       entityId: id,
@@ -177,14 +189,29 @@ export async function PATCH(
     return NextResponse.json({ campaign: updated });
   }
 
-  // 3. Renew campaign (creates a new unpaid pending_payment renewal)
+  if (action === "end") {
+    const nextStatus = existing.payment_status === "confirmed" ? "completed" : "cancelled";
+    const { data: updated, error } = await supabase
+      .from("campaigns")
+      .update({ campaign_status: nextStatus, ended_at: new Date().toISOString() })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    await supabase.from("advertisements").update({ is_paused: true }).eq("campaign_id", id);
+
+    await recordAuditLog(supabase, {
+      brandId: existing.brand_id ?? undefined,
+      action: "campaign.ended",
+      entityType: "campaign",
+      entityId: id,
+    });
+    return NextResponse.json({ campaign: updated });
+  }
+
   if (action === "renew") {
-    const startDate = String(
-      body.startDate ?? new Date().toISOString()
-    );
-    const endDate = String(
-      body.endDate ?? new Date(Date.now() + 30 * 86400 * 1000).toISOString()
-    );
+    const startDate = String(body.startDate ?? new Date().toISOString());
+    const endDate = String(body.endDate ?? new Date(Date.now() + 30 * 86400 * 1000).toISOString());
     const startMs = new Date(startDate).getTime();
     const endMs = new Date(endDate).getTime();
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
@@ -200,32 +227,36 @@ export async function PATCH(
       .eq("format_key", existing.format_key)
       .maybeSingle();
 
-    const fallback = DEFAULT_AD_PRICING.find(
-      (p) => p.format_key === existing.format_key
-    );
+    const fallback = DEFAULT_AD_PRICING.find((p) => p.format_key === existing.format_key);
     const pricingConfig = (dbPricing ?? fallback) as AdPricingConfig;
     const pricing = calculateCampaignPricing({
       config: pricingConfig,
       startDate,
       endDate,
       customBudgetDollars: Math.round(existing.budget_cents / 100),
+      country: existing.target_country,
     });
 
-    const leadAd = Array.isArray(existing.advertisements)
-      ? existing.advertisements[0]
-      : null;
+    const leadAd = Array.isArray(existing.advertisements) ? existing.advertisements[0] : null;
 
     const { data: renewedCampaign, error: renewErr } = await supabase
       .from("campaigns")
       .insert({
         brand_id: existing.brand_id,
+        advertiser_account_id: existing.advertiser_account_id ?? null,
         advertiser_id: session.userId,
         name: `${existing.name} (Renewal)`,
+        description: existing.description ?? "",
         format_key: existing.format_key,
+        pricing_model: pricing.pricingModel,
+        unit_price_cents: pricing.unitPriceCents,
         budget_cents: pricing.totalCents,
         currency: pricingConfig.currency,
         start_date: new Date(startMs).toISOString(),
         end_date: new Date(endMs).toISOString(),
+        audience_targeting: existing.audience_targeting ?? {},
+        target_country: existing.target_country ?? null,
+        frequency_cap_per_session: existing.frequency_cap_per_session ?? 3,
         campaign_status: "pending_payment",
         approval_status: "pending",
         payment_status: "unpaid",
@@ -250,6 +281,7 @@ export async function PATCH(
         placement: leadAd.placement,
         target_category_id: leadAd.target_category_id,
         target_product_id: leadAd.target_product_id,
+        target_country: leadAd.target_country,
         headline: leadAd.headline,
         description: leadAd.description ?? "",
         cta_label: leadAd.cta_label ?? "Visit Official Site",
@@ -261,7 +293,7 @@ export async function PATCH(
     }
 
     await recordAuditLog(supabase, {
-      brandId: existing.brand_id,
+      brandId: existing.brand_id ?? undefined,
       action: "campaign.renewed",
       entityType: "campaign",
       entityId: renewedCampaign.id,
@@ -271,18 +303,26 @@ export async function PATCH(
     return NextResponse.json({ campaign: renewedCampaign }, { status: 201 });
   }
 
-  // 4. Edit campaign details / creative (edits trigger re-moderation if already approved)
+  // Edit campaign details / creative / targeting
   const campaignUpdates: Record<string, unknown> = {};
   const adUpdates: Record<string, unknown> = {};
 
   if (typeof body.name === "string" && body.name.trim().length >= 2) {
     campaignUpdates.name = body.name.trim();
   }
+  if (typeof body.description === "string") {
+    campaignUpdates.description = body.description.trim();
+    adUpdates.description = body.description.trim();
+  }
+  if (typeof body.targetCountry === "string") {
+    campaignUpdates.target_country = body.targetCountry.trim() || null;
+    adUpdates.target_country = body.targetCountry.trim() || null;
+  }
+  if (body.audienceTargeting && typeof body.audienceTargeting === "object") {
+    campaignUpdates.audience_targeting = body.audienceTargeting;
+  }
   if (typeof body.headline === "string" && body.headline.trim().length >= 2) {
     adUpdates.headline = body.headline.trim();
-  }
-  if (typeof body.description === "string") {
-    adUpdates.description = body.description.trim();
   }
   if (typeof body.ctaLabel === "string" && body.ctaLabel.trim()) {
     adUpdates.cta_label = body.ctaLabel.trim().slice(0, 40);
@@ -292,10 +332,7 @@ export async function PATCH(
   }
   if (typeof body.targetUrl === "string" && body.targetUrl.trim()) {
     if (!isValidAdDestinationUrl(body.targetUrl)) {
-      return NextResponse.json(
-        { error: "Invalid destination URL." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid destination URL." }, { status: 400 });
     }
     adUpdates.target_url = body.targetUrl.trim();
   }
@@ -303,7 +340,6 @@ export async function PATCH(
     adUpdates.placement = body.placement;
   }
 
-  // Changing creative or destination re-queues ad for review unless still unpaid draft
   if (
     (adUpdates.headline || adUpdates.target_url || adUpdates.creative_url) &&
     existing.approval_status === "approved"
@@ -315,27 +351,16 @@ export async function PATCH(
   }
 
   if (Object.keys(campaignUpdates).length > 0) {
-    const { error: cErr } = await supabase
-      .from("campaigns")
-      .update(campaignUpdates)
-      .eq("id", id);
-    if (cErr) {
-      return NextResponse.json({ error: cErr.message }, { status: 400 });
-    }
+    const { error: cErr } = await supabase.from("campaigns").update(campaignUpdates).eq("id", id);
+    if (cErr) return NextResponse.json({ error: cErr.message }, { status: 400 });
   }
-
   if (Object.keys(adUpdates).length > 0) {
-    const { error: aErr } = await supabase
-      .from("advertisements")
-      .update(adUpdates)
-      .eq("campaign_id", id);
-    if (aErr) {
-      return NextResponse.json({ error: aErr.message }, { status: 400 });
-    }
+    const { error: aErr } = await supabase.from("advertisements").update(adUpdates).eq("campaign_id", id);
+    if (aErr) return NextResponse.json({ error: aErr.message }, { status: 400 });
   }
 
   await recordAuditLog(supabase, {
-    brandId: existing.brand_id,
+    brandId: existing.brand_id ?? undefined,
     action: "campaign.edited",
     entityType: "campaign",
     entityId: id,
@@ -354,19 +379,14 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, context: advCtx } = await requireAdvertiserAccess();
+  if (errorResponse || !advCtx) return errorResponse!;
+  const { session, supabase } = advCtx;
 
   const { id } = await context.params;
   const { data: existing } = await supabase
     .from("campaigns")
-    .select("id, brand_id, advertiser_id, payment_status, campaign_status")
+    .select("id, brand_id, advertiser_id, payment_status")
     .eq("id", id)
     .single();
 
@@ -384,12 +404,10 @@ export async function DELETE(
   }
 
   const { error } = await supabase.from("campaigns").delete().eq("id", id);
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
-  }
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   await recordAuditLog(supabase, {
-    brandId: existing.brand_id,
+    brandId: existing.brand_id ?? undefined,
     action: "campaign.deleted",
     entityType: "campaign",
     entityId: id,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { awardLoyaltyPoints } from "@/lib/rewards/loyalty";
 
 export async function GET() {
   const { errorResponse, session } = await requireRole([
@@ -65,10 +66,38 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
+    if (error.code === "23505") {
+      return NextResponse.json(
+        { error: "Already followed or saved." },
+        { status: 409 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
-  return NextResponse.json({ favourite: data }, { status: 201 });
+  let rewardResult = null;
+  if (brandId) {
+    rewardResult = await awardLoyaltyPoints({
+      userId: session.userId,
+      ruleKey: "brand_follow",
+      idempotencyKey: `follow:${session.userId}:${brandId}`,
+      sourceEntityId: brandId,
+      notes: "Followed a brand on BRANDORA",
+    });
+  } else if (productId) {
+    await supabase.from("price_alert_subscriptions").upsert(
+      {
+        user_id: session.userId,
+        product_id: productId,
+        notify_any_drop: true,
+        notify_availability: true,
+        is_active: true,
+      },
+      { onConflict: "user_id,product_id", ignoreDuplicates: true }
+    );
+  }
+
+  return NextResponse.json({ favourite: data, reward: rewardResult }, { status: 201 });
 }
 
 export async function DELETE(request: Request) {

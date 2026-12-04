@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import {
   isStripeConfigured,
   retrieveStripeCheckoutSession,
@@ -17,11 +18,9 @@ import { fulfillConfirmedPayment } from "@/lib/payments/providerRouter";
  * Strictly NEVER trusts client-reported payment success.
  */
 export async function GET(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
+  const { errorResponse, context } = await requireAdvertiserAccess();
+  if (errorResponse || !context) return errorResponse!;
+  const { session } = context;
 
   if (!isStripeConfigured()) {
     return NextResponse.json(
@@ -92,11 +91,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
+  const { errorResponse, context } = await requireAdvertiserAccess();
+  if (errorResponse || !context) return errorResponse!;
+  const { session } = context;
 
   if (!isRazorpayConfigured()) {
     return NextResponse.json(

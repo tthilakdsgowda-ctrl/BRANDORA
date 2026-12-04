@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdminPermission } from "@/lib/admin/rbac";
 import { DEFAULT_SUBSCRIPTION_PLANS } from "@/lib/payments/providerRouter";
 
 export async function GET(request: Request) {
-  const { errorResponse, session } = await requireRole(["admin"]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, session, supabase } = await requireAdminPermission(
+    "financials.read"
+  );
+  if (errorResponse || !session || !supabase) return errorResponse!;
 
   const { searchParams } = new URL(request.url);
   const period = searchParams.get("period") ?? "monthly";

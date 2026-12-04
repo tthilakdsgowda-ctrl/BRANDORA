@@ -9,6 +9,9 @@ import { useFavorites } from "@/context/FavoritesContext";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { DealBadge, GoldBadge, SampleVerifiedBadge } from "@/components/ui/Badge";
+import { AffiliateProductShelf } from "@/components/AffiliateProductShelf";
+import { SimilarProductsSection } from "@/components/SimilarProductsSection";
+import { SocialShareBar } from "@/components/SocialShareBar";
 import { trackDiscoveryEvent } from "@/lib/analytics/trackClient";
 
 const FINISH_LABELS = ["Obsidian Finish", "Cobalt Edition", "Champagne Detail"];
@@ -147,6 +150,13 @@ export function ProductDetailClient({
             ))}
           </div>
 
+          <div className="mb-5">
+            <SocialShareBar
+              path={`/products/${product.slug}`}
+              title={`${product.title} by ${brand.name} on BRANDORA`}
+            />
+          </div>
+
           <div className="mb-8 flex flex-wrap gap-3">
             <a
               href={primaryOffer?.url ?? product.officialStoreUrl}
@@ -282,6 +292,15 @@ export function ProductDetailClient({
           </div>
         </div>
       </div>
+
+      <AffiliateProductShelf
+        productId={product.id}
+        title="Approved Affiliate Partner Offers"
+        sourceTag="product_detail"
+        className="mt-8"
+      />
+
+      <SimilarProductsSection productSlug={product.slug} />
     </div>
   );
 }

@@ -20,7 +20,8 @@ export default function GlobalError({
         Something went wrong loading this view.
       </h1>
       <p className="mb-6 text-sm text-[#6B7280]">
-        {error.message || "Please try refreshing the view or return to the homepage."}
+        Please try refreshing the view or return to the homepage.
+        {error.digest ? ` Reference ID: ${error.digest}` : ""}
       </p>
       <div className="flex gap-3">
         <Button onClick={reset} variant="primary">

@@ -6,6 +6,7 @@ import { BRANDS, CATEGORIES, PRODUCTS } from "@/data/catalog";
 import { BrandCard } from "@/components/BrandCard";
 import { ProductCard } from "@/components/ProductCard";
 import { SponsoredAdSlot } from "@/components/SponsoredAdSlot";
+import { AffiliateProductShelf } from "@/components/AffiliateProductShelf";
 import type { CategoryId } from "@/types/brandora";
 
 function CategoriesInner() {
@@ -67,6 +68,12 @@ function CategoriesInner() {
 
       <section className="mb-10">
         <SponsoredAdSlot placement="category" className="mb-8" />
+        <AffiliateProductShelf
+          category={activeCategory}
+          title={`${activeCategory} — Affiliate Partner Offers`}
+          sourceTag="category"
+          className="mb-8"
+        />
         <h2 className="mb-5 font-heading text-2xl font-bold text-[#111111]">
           {activeCategory} — Brands ({catBrands.length})
         </h2>

@@ -4,7 +4,9 @@ export type DiscoveryEventType =
   | "brand_view"
   | "product_view"
   | "official_website_click"
-  | "favourite_action";
+  | "favourite_action"
+  | "brand_followed"
+  | "category_viewed";
 
 function postBeacon(payload: Record<string, unknown>) {
   if (typeof window === "undefined") return;
@@ -31,6 +33,8 @@ export function trackDiscoveryEvent(payload: {
   searchQuery?: string;
   brandId?: string;
   productId?: string;
+  categoryId?: string;
+  resultCount?: number;
   metadata?: Record<string, unknown>;
 }) {
   postBeacon(payload);
@@ -56,5 +60,18 @@ export function trackAdClick(payload: {
     eventType: "click",
     targetType: "advertisement",
     ...payload,
+  });
+}
+
+export function trackAdConversion(payload: {
+  advertisementId: string;
+  campaignId: string;
+  conversionType?: "official_site_visit" | "product_interest" | "lead_submit" | "b2b_inquiry";
+}) {
+  postBeacon({
+    eventType: "conversion",
+    conversionType: payload.conversionType ?? "official_site_visit",
+    advertisementId: payload.advertisementId,
+    campaignId: payload.campaignId,
   });
 }

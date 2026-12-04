@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import {
   isStripeConfigured,
   retrieveStripeCheckoutSession,
 } from "@/lib/payments/stripe";
-import { dispatchNotification } from "@/lib/brand/serverHelpers";
+import { fulfillConfirmedPayment } from "@/lib/payments/providerRouter";
 
 /**
  * Server-side Checkout Session verification after redirect from Stripe.
  * Queries Stripe API directly; NEVER trusts browser query parameters alone.
  */
 export async function GET(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
+  const { errorResponse, context } = await requireAdvertiserAccess();
+  if (errorResponse || !context) return errorResponse!;
+  const { session } = context;
 
   if (!isStripeConfigured()) {
     return NextResponse.json(
@@ -51,7 +50,7 @@ export async function GET(request: Request) {
 
     const { data: campaign } = await admin
       .from("campaigns")
-      .select("id, advertiser_id, brand_id, name, approval_status, campaign_status, payment_status")
+      .select("id, advertiser_id, brand_id, name, approval_status, campaign_status, payment_status, start_date")
       .eq("id", campaignId)
       .single();
 
@@ -63,37 +62,19 @@ export async function GET(request: Request) {
     }
 
     if (stripeSession.payment_status === "paid") {
-      await admin
-        .from("payments")
-        .update({
-          status: "succeeded",
-          paid_at: new Date().toISOString(),
-          provider_payment_intent_id: stripeSession.payment_intent,
-        })
-        .eq("id", paymentId);
-
-      // Only transition to 'active' if admin ALREADY approved; otherwise move to 'under_review'
-      const nextCampaignStatus =
-        campaign.approval_status === "approved" ? "active" : "under_review";
-
-      await admin
-        .from("campaigns")
-        .update({
-          payment_status: "confirmed",
-          campaign_status: nextCampaignStatus,
-        })
-        .eq("id", campaign.id);
-
-      await dispatchNotification({
-        userId: campaign.advertiser_id,
-        type: "advertising_approval",
-        title: `Payment confirmed for "${campaign.name}"`,
-        message:
-          nextCampaignStatus === "active"
-            ? "Your paid campaign is now active and serving SPONSORED placements."
-            : "Payment received. Your campaign is now Under Review by BRANDORA moderators.",
-        linkUrl: "/dashboard/advertising",
+      await fulfillConfirmedPayment(admin, {
+        paymentId,
+        providerPaymentIntentId: stripeSession.payment_intent,
       });
+
+      const isFutureStart =
+        campaign.start_date && new Date(campaign.start_date).getTime() > Date.now();
+      const nextCampaignStatus =
+        campaign.approval_status === "approved"
+          ? isFutureStart
+            ? "scheduled"
+            : "active"
+          : "under_review";
 
       return NextResponse.json({
         verified: true,

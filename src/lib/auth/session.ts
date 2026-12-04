@@ -2,11 +2,19 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type UserRole = "customer" | "brand_owner" | "admin";
+export type AdminSubRole =
+  | "super_admin"
+  | "admin"
+  | "moderator"
+  | "finance_admin"
+  | "support_admin";
 
 export interface AuthenticatedContext {
   userId: string;
   email: string;
   role: UserRole;
+  adminRole: AdminSubRole | null;
+  accountStatus: string;
   fullName: string;
 }
 
@@ -21,9 +29,17 @@ export function supabaseNotConfiguredResponse() {
   );
 }
 
+const VALID_ADMIN_ROLES = new Set<AdminSubRole>([
+  "super_admin",
+  "admin",
+  "moderator",
+  "finance_admin",
+  "support_admin",
+]);
+
 /**
- * Resolves the current authenticated user AND verifies their role directly
- * from the PostgreSQL profiles table (never from client-supplied headers/body).
+ * Resolves the current authenticated user AND verifies their role, admin_role,
+ * and account_status directly from the PostgreSQL profiles table.
  */
 export async function getSessionContext(): Promise<{
   configured: boolean;
@@ -45,7 +61,7 @@ export async function getSessionContext(): Promise<{
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, email")
+    .select("role, admin_role, account_status, full_name, email")
     .eq("id", user.id)
     .single();
 
@@ -54,12 +70,22 @@ export async function getSessionContext(): Promise<{
       ? profile.role
       : "customer";
 
+  const rawAdminRole = profile?.admin_role as AdminSubRole | null | undefined;
+  const adminRole: AdminSubRole | null =
+    role === "admin"
+      ? rawAdminRole && VALID_ADMIN_ROLES.has(rawAdminRole)
+        ? rawAdminRole
+        : "super_admin"
+      : null;
+
   return {
     configured: true,
     session: {
       userId: user.id,
       email: profile?.email ?? user.email ?? "",
       role,
+      adminRole,
+      accountStatus: profile?.account_status ?? "active",
       fullName: profile?.full_name ?? "",
     },
   };
@@ -75,6 +101,15 @@ export async function requireRole(allowedRoles: UserRole[]) {
       errorResponse: NextResponse.json(
         { error: "Authentication required." },
         { status: 401 }
+      ),
+      session: null,
+    };
+  }
+  if (session.accountStatus === "suspended") {
+    return {
+      errorResponse: NextResponse.json(
+        { error: "Forbidden: your account has been suspended." },
+        { status: 403 }
       ),
       session: null,
     };

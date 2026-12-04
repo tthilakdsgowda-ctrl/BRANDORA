@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import { formatAdCurrency, FORMAT_LABELS, type AdFormatKey } from "@/lib/advertising/config";
 
 function escapeHtml(text: string): string {
@@ -15,14 +14,9 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, context: advCtx } = await requireAdvertiserAccess();
+  if (errorResponse || !advCtx) return errorResponse!;
+  const { session, supabase } = advCtx;
 
   const { id } = await context.params;
   const { searchParams } = new URL(request.url);

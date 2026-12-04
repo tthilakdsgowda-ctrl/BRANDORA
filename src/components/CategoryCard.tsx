@@ -14,7 +14,7 @@ export function CategoryCard({
 }) {
   return (
     <Link
-      href={href ?? `/categories?cat=${encodeURIComponent(category.id)}`}
+      href={href ?? `/categories/${encodeURIComponent(category.id.toLowerCase())}`}
       className={`group flex flex-col justify-between rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-card focus-ring ${
         active
           ? "border-2 border-[#315CF5] bg-[#EEF2FF]"

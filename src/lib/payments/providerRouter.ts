@@ -181,13 +181,19 @@ export async function fulfillConfirmedPayment(
   if (payment.payment_type === "advertising" && payment.campaign_id) {
     const { data: camp } = await admin
       .from("campaigns")
-      .select("id, brand_id, advertiser_id, name, approval_status")
+      .select("id, brand_id, advertiser_id, name, approval_status, start_date")
       .eq("id", payment.campaign_id)
       .single();
 
     if (camp) {
+      const isFutureStart =
+        camp.start_date && new Date(camp.start_date).getTime() > Date.now();
       const nextStatus =
-        camp.approval_status === "approved" ? "active" : "under_review";
+        camp.approval_status === "approved"
+          ? isFutureStart
+            ? "scheduled"
+            : "active"
+          : "under_review";
 
       await admin
         .from("campaigns")

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/Button";
 
 export function NewsletterForm() {
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{
     type: "idle" | "error" | "success";
     message: string;
   }>({ type: "idle", message: "" });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -20,11 +21,43 @@ export function NewsletterForm() {
       });
       return;
     }
-    setStatus({
-      type: "success",
-      message: `Validated (${trimmed}). Live newsletter storage connects in Phase 4 Supabase integration.`,
-    });
-    setEmail("");
+
+    setSubmitting(true);
+    setStatus({ type: "idle", message: "" });
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmed,
+          source: "homepage",
+          consentGranted: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatus({
+          type: "error",
+          message:
+            data.error ?? "Unable to subscribe right now. Please try again later.",
+        });
+        return;
+      }
+      setStatus({
+        type: "success",
+        message:
+          data.message ??
+          "Subscribed to BRANDORA weekly curated brand dispatches.",
+      });
+      setEmail("");
+    } catch {
+      setStatus({
+        type: "error",
+        message: "Network error while saving subscription.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -38,8 +71,8 @@ export function NewsletterForm() {
           aria-label="Email address for BRANDORA dispatch"
           className="h-11 flex-1 rounded-[10px] border border-[#E2E5EB] bg-white px-3.5 text-sm text-[#111111] focus:border-[#315CF5] focus:outline-none focus:ring-2 focus:ring-[#315CF5]/20"
         />
-        <Button type="submit" variant="dark" size="md">
-          Subscribe
+        <Button type="submit" variant="dark" size="md" disabled={submitting}>
+          {submitting ? "Subscribing..." : "Subscribe"}
         </Button>
       </div>
       {status.type !== "idle" && (

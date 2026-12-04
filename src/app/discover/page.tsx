@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import React from "react";
 import { BRANDS, BRAND_COLLECTIONS, PRODUCTS } from "@/data/catalog";
 import { BrandCard } from "@/components/BrandCard";
 import { ProductCard } from "@/components/ProductCard";
+
+export const metadata: Metadata = {
+  title: "Discover Global Brand Collections | BRANDORA",
+  description:
+    "Browse curated global collections, emerging independent labels, newly onboarded houses, and verified flagship brands.",
+  alternates: { canonical: "/discover" },
+};
 
 export default function DiscoverCollectionsPage() {
   const newBrands = BRANDS.filter((b) => b.isNew);

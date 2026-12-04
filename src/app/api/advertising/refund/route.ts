@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdminPermission } from "@/lib/admin/rbac";
 import { processProviderRefund } from "@/lib/payments/providerRouter";
 
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole(["admin"]);
-  if (errorResponse || !session) return errorResponse;
+  const { errorResponse, session } = await requireAdminPermission(
+    "payments.refund"
+  );
+  if (errorResponse || !session) return errorResponse!;
 
   const admin = createSupabaseAdminClient();
   if (!admin) return supabaseNotConfiguredResponse();

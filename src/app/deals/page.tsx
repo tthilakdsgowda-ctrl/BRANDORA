@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -5,6 +6,14 @@ import { DEALS, PRODUCTS, formatUsd, getBrandById } from "@/data/catalog";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { LinkButton } from "@/components/ui/Button";
 import { DealBadge, SponsoredBadge } from "@/components/ui/Badge";
+import { AffiliateProductShelf } from "@/components/AffiliateProductShelf";
+
+export const metadata: Metadata = {
+  title: "Curated Brand Deals & Partner Offers | BRANDORA",
+  description:
+    "Discover limited-time promotions, verified merchant offers, and transparently labeled sponsored deals across global brands.",
+  alternates: { canonical: "/deals" },
+};
 
 export default function DealsPage() {
   return (
@@ -21,6 +30,13 @@ export default function DealsPage() {
           <strong className="text-[#111111]">SPONSORED</strong> badge. These are sample listings, not live commercial discounts.
         </p>
       </div>
+
+      <AffiliateProductShelf
+        deals
+        title="Partner Deals & Affiliate Offers"
+        sourceTag="deals"
+        className="mb-8"
+      />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {DEALS.map((deal) => {

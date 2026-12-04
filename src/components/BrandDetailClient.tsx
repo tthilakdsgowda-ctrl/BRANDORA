@@ -2,12 +2,13 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Star } from "lucide-react";
+import { ExternalLink, Star } from "lucide-react";
 import type { Brand, Product } from "@/types/brandora";
 import { useFavorites } from "@/context/FavoritesContext";
 import { ProductCard } from "@/components/ProductCard";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { SampleVerifiedBadge, SponsoredBadge } from "@/components/ui/Badge";
+import { SocialShareBar } from "@/components/SocialShareBar";
 import { trackDiscoveryEvent } from "@/lib/analytics/trackClient";
 
 export function BrandDetailClient({
@@ -29,15 +30,20 @@ export function BrandDetailClient({
 
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-8 sm:px-7">
-      <div className="mb-5">
+      <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[#6B7280]">
+        <Link href="/" className="text-[#315CF5] hover:underline">Home</Link>
+        <span>/</span>
+        <Link href="/brands" className="text-[#315CF5] hover:underline">Brands</Link>
+        <span>/</span>
         <Link
-          href="/brands"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#315CF5] hover:underline focus-ring rounded"
+          href={`/categories/${brand.category.toLowerCase()}`}
+          className="text-[#315CF5] hover:underline"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to Explore Brands
+          {brand.category}
         </Link>
-      </div>
+        <span>/</span>
+        <span className="font-medium text-[#111111]" aria-current="page">{brand.name}</span>
+      </nav>
 
       {/* Brand Cover + Identity Header */}
       <section className="mb-10 overflow-hidden rounded-2xl border border-[#E2E5EB] bg-white">
@@ -100,6 +106,13 @@ export function BrandDetailClient({
           <p className="mb-5 max-w-3xl text-[15px] leading-relaxed text-[#6B7280]">
             {brand.description}
           </p>
+
+          <div className="mb-5">
+            <SocialShareBar
+              path={`/brands/${brand.slug}`}
+              title={`${brand.name} — Verified Brand Profile on BRANDORA`}
+            />
+          </div>
 
           <div className="flex flex-wrap items-center gap-4 border-t border-[#ECEEF2] pt-4 text-xs text-[#6B7280]">
             <span>

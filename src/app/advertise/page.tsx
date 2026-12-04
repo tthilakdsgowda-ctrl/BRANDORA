@@ -7,6 +7,7 @@ import {
   ADVERTISING_POLICIES,
   DEFAULT_AD_PRICING,
   formatAdCurrency,
+  PLACEMENT_METADATA,
   type AdPricingConfig,
 } from "@/lib/advertising/config";
 
@@ -30,17 +31,17 @@ export default function AdvertisePage() {
       <section className="grid grid-cols-1 items-center gap-8 rounded-2xl bg-[#0B0D12] p-8 text-white sm:p-11 lg:grid-cols-[1.25fr_0.75fr]">
         <div>
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A45C]">
-            BRANDORA Partner Advertising
+            BRANDORA Global Advertising Network
           </p>
           <h1 className="mb-4 font-heading text-3xl sm:text-4xl font-bold leading-tight text-white">
-            Reach global discovery shoppers without compromising platform trust.
+            Promote across all 8 BRANDORA discovery surfaces with full transparency.
           </h1>
           <p className="mb-6 max-w-xl text-[15px] leading-relaxed text-[#9CA3AF]">
-            Showcase launches across clearly badged <strong className="text-white">SPONSORED</strong> slots with verified Stripe billing, moderation governance, and real deduplicated CTR analytics.
+            Register as a verified advertiser, build targeted campaigns across Homepage, Search, Community, Country, and B2B Network placements, pay via server-verified billing, and monitor real deduplicated analytics.
           </p>
           <div className="flex flex-wrap gap-3">
             <LinkButton href="/dashboard/advertising" variant="primary" size="lg">
-              Open Advertising Console
+              Open Self-Service Ad Manager
             </LinkButton>
             <LinkButton href="/pricing" variant="gold" size="lg">
               Compare All Plans
@@ -50,26 +51,50 @@ export default function AdvertisePage() {
 
         <div className="rounded-2xl border border-[#2A3040] bg-[#161A23] p-6">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#C9A45C]">
-            Advertising Architecture Policy
+            Network Safeguards &amp; Policies
           </p>
           <ul className="space-y-3 text-sm text-[#D1D5DB]">
             <li className="flex justify-between border-b border-[#2A3040] pb-2">
               <span>Sponsored Labeling</span>
-              <strong className="text-white">100% Enforced</strong>
+              <strong className="text-white">100% Disclosed</strong>
             </li>
             <li className="flex justify-between border-b border-[#2A3040] pb-2">
-              <span>Payment Verification</span>
-              <strong className="text-white">Server &amp; Webhook</strong>
+              <span>Payment &amp; Webhooks</span>
+              <strong className="text-white">Idempotent Server-Verified</strong>
             </li>
             <li className="flex justify-between border-b border-[#2A3040] pb-2">
-              <span>Organic Search Bias</span>
-              <strong className="text-white">Zero Manipulation</strong>
+              <span>Organic Search Protection</span>
+              <strong className="text-white">Zero Ranking Bias</strong>
             </li>
             <li className="flex justify-between">
-              <span>Destination Routing</span>
-              <strong className="text-white">Direct Official URL</strong>
+              <span>Traffic Privacy</span>
+              <strong className="text-white">Aggregated Non-PII Metrics</strong>
             </li>
           </ul>
+        </div>
+      </section>
+
+      {/* 8 Network Placements Summary */}
+      <section>
+        <div className="mb-5">
+          <h2 className="font-heading text-2xl font-bold text-[#111111]">
+            Configurable Advertising Placements
+          </h2>
+          <p className="mt-1 text-sm text-[#6B7280]">
+            Every paid placement is independently controlled by administrators and clearly marked Sponsored.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Object.entries(PLACEMENT_METADATA).map(([key, meta]) => (
+            <div key={key} className="rounded-xl border border-[#E2E5EB] bg-white p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <SponsoredBadge />
+                <span className="text-[11px] font-mono text-[#6B7280]">{key}</span>
+              </div>
+              <h3 className="font-heading text-sm font-bold text-[#111111]">{meta.label}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">{meta.description}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -78,14 +103,14 @@ export default function AdvertisePage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-heading text-2xl font-bold text-[#111111]">
-              Advertising Formats &amp; Live Placement Pricing
+              Live Formats &amp; Admin-Configured Rates
             </h2>
             <p className="mt-1 text-sm text-[#6B7280]">
-              Rates below reflect current admin-configured placement pricing and currency rules.
+              Default MVP pricing uses flat-rate placements; administrators can also configure CPC or CPM billing and country overrides.
             </p>
           </div>
           <LinkButton href="/dashboard/advertising" variant="outline" size="sm">
-            Create Campaign →
+            Register &amp; Create Campaign →
           </LinkButton>
         </div>
 
@@ -98,7 +123,7 @@ export default function AdvertisePage() {
               <div className="mb-3 flex items-center justify-between">
                 <SponsoredBadge />
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
-                  {fmt.placement} slot
+                  {fmt.placement} · {fmt.pricing_model ?? "flat_rate"}
                 </span>
               </div>
               <h3 className="mb-2 font-heading text-lg font-bold text-[#111111]">
@@ -108,11 +133,23 @@ export default function AdvertisePage() {
                 {fmt.description}
               </p>
               <div className="mt-auto flex items-baseline justify-between border-t border-[#ECEEF2] pt-4">
-                <p className="font-heading text-2xl font-bold text-[#111111]">
-                  {fmt.is_custom
-                    ? `Starting at ${formatAdCurrency(fmt.base_price_cents, fmt.currency)}`
-                    : `${formatAdCurrency(fmt.base_price_cents, fmt.currency)} / ${fmt.billing_unit}`}
-                </p>
+                <div>
+                  <p className="font-heading text-xl font-bold text-[#111111]">
+                    {fmt.is_custom
+                      ? `From ${formatAdCurrency(fmt.base_price_cents, fmt.currency)}`
+                      : `${formatAdCurrency(fmt.base_price_cents, fmt.currency)} / ${fmt.billing_unit}`}
+                  </p>
+                  {fmt.pricing_model === "cpc" && fmt.cpc_cents && (
+                    <p className="text-[11px] text-[#6B7280]">
+                      CPC rate: {formatAdCurrency(fmt.cpc_cents, fmt.currency)} / click
+                    </p>
+                  )}
+                  {fmt.pricing_model === "cpm" && fmt.cpm_cents && (
+                    <p className="text-[11px] text-[#6B7280]">
+                      CPM rate: {formatAdCurrency(fmt.cpm_cents, fmt.currency)} / 1k imp
+                    </p>
+                  )}
+                </div>
                 <LinkButton href="/dashboard/advertising" variant="secondary" size="sm">
                   Launch
                 </LinkButton>
@@ -128,7 +165,7 @@ export default function AdvertisePage() {
           Compliance &amp; Moderation Standards
         </p>
         <h2 className="mb-4 font-heading text-2xl font-bold text-[#111111]">
-          BRANDORA Advertising Policies
+          BRANDORA Advertising Terms &amp; Policies
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ADVERTISING_POLICIES.map((pol) => (

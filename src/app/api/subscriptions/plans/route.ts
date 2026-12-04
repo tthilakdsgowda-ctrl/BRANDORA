@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
 import { DEFAULT_SUBSCRIPTION_PLANS } from "@/lib/payments/providerRouter";
-import { recordAuditLog } from "@/lib/brand/serverHelpers";
+import { requireAdminPermission, writeAdminAuditLog } from "@/lib/admin/rbac";
 
 const DEFAULT_TAX = {
   business_name: "BRANDORA Global Inc.",
@@ -48,11 +47,10 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const { errorResponse, session } = await requireRole(["admin"]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, session, supabase } = await requireAdminPermission(
+    "plans.manage"
+  );
+  if (errorResponse || !session || !supabase) return errorResponse!;
 
   let body: Record<string, unknown>;
   try {
@@ -109,11 +107,11 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: tErr.message }, { status: 400 });
     }
 
-    await recordAuditLog(supabase, {
-      brandId: null,
+    await writeAdminAuditLog({
+      actorId: session.userId,
       action: "finance.tax_settings_updated",
       entityType: "tax_settings",
-      metadata: taxUpdates,
+      newValue: taxUpdates,
     });
 
     return NextResponse.json({ taxSettings: updatedTax });
@@ -181,11 +179,11 @@ export async function PATCH(request: Request) {
     );
   }
 
-  await recordAuditLog(supabase, {
-    brandId: null,
+  await writeAdminAuditLog({
+    actorId: session.userId,
     action: "subscription.plan_pricing_updated",
     entityType: "subscription_plans",
-    metadata: { planKey, ...updates },
+    newValue: { planKey, ...updates },
   });
 
   return NextResponse.json({ plan: updatedPlan });

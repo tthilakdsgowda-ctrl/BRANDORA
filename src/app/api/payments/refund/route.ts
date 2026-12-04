@@ -1,11 +1,22 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import {
+  checkAdminRateLimit,
+  requireAdminPermission,
+} from "@/lib/admin/rbac";
 import { processProviderRefund } from "@/lib/payments/providerRouter";
 
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole(["admin"]);
-  if (errorResponse || !session) return errorResponse;
+  const { errorResponse, session } = await requireAdminPermission(
+    "payments.refund"
+  );
+  if (errorResponse || !session) return errorResponse!;
+
+  const limit = checkAdminRateLimit(session.userId, "refund", 20);
+  if (!limit.allowed) {
+    return NextResponse.json({ error: "Refund rate limit exceeded." }, { status: 429 });
+  }
 
   const admin = createSupabaseAdminClient();
   if (!admin) return supabaseNotConfiguredResponse();

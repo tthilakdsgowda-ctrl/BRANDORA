@@ -22,12 +22,15 @@ const NAV_LINKS = [
   { href: "/categories", label: "Categories" },
   { href: "/trending", label: "Trending" },
   { href: "/deals", label: "Deals" },
+  { href: "/community", label: "Community" },
+  { href: "/business-network", label: "B2B Network" },
   { href: "/advertise", label: "Advertise" },
 ];
 
 const DASHBOARD_LINKS = [
   { href: "/dashboard/customer", label: "Customer Dashboard" },
   { href: "/dashboard/brand", label: "Brand Dashboard" },
+  { href: "/dashboard/business", label: "B2B Console" },
   { href: "/dashboard/advertising", label: "Advertising Dashboard" },
   { href: "/dashboard/admin", label: "Admin Dashboard" },
 ];
@@ -198,7 +201,7 @@ export function Header() {
 
           <div className="mt-3 border-t border-[#ECEEF2] pt-3">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
-              Role Dashboards (Phase 4 Preview)
+              Account Dashboards
             </p>
             <div className="grid grid-cols-2 gap-2">
               {DASHBOARD_LINKS.map((d) => (

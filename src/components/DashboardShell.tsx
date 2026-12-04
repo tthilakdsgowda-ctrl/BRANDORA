@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export interface DashboardTab {
   id: string;
@@ -29,6 +30,7 @@ export function DashboardShell({
   onTabChange,
   children,
 }: DashboardShellProps) {
+  const { configured } = useAuth();
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-10 sm:px-7">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -46,10 +48,11 @@ export function DashboardShell({
         {statusBadge}
       </div>
 
-      {/* Honest Phase 4 Integration Banner */}
-      <div className="mb-7 rounded-xl border border-[#C9A45C]/40 bg-[#FAF6EE] px-4 py-3 text-xs sm:text-sm text-[#6B532B]">
-        <strong>Frontend Layout Preview:</strong> Dashboard UI and client-side state are prepared for Phase 4 Supabase Auth, PostgreSQL, and payment integration.
-      </div>
+      {!configured && (
+        <div className="mb-7 rounded-xl border border-[#C9A45C]/40 bg-[#FAF6EE] px-4 py-3 text-xs sm:text-sm text-[#6B532B]">
+          <strong>Preview Mode:</strong> Supabase credentials are not configured in this environment, so live database persistence is inactive.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-[248px_1fr]">
         <aside
@@ -59,7 +62,8 @@ export function DashboardShell({
           <div className="flex flex-col gap-1">
             {tabs.map((tab) => {
               const active = tab.id === activeTab;
-              return (
+              const { configured } = useAuth();
+  return (
                 <button
                   key={tab.id}
                   type="button"

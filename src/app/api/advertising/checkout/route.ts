@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { requireAdvertiserAccess } from "@/lib/advertising/auth";
 import {
   createStripeCheckoutSession,
   isStripeConfigured,
 } from "@/lib/payments/stripe";
+import { computeTaxBreakdown } from "@/lib/payments/providerRouter";
 import { FORMAT_LABELS, type AdFormatKey } from "@/lib/advertising/config";
 import { recordAuditLog } from "@/lib/brand/serverHelpers";
 
@@ -14,14 +14,9 @@ import { recordAuditLog } from "@/lib/brand/serverHelpers";
  * Strictly NEVER simulates payment or trusts client-supplied amounts.
  */
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return supabaseNotConfiguredResponse();
+  const { errorResponse, context } = await requireAdvertiserAccess();
+  if (errorResponse || !context) return errorResponse!;
+  const { session, supabase } = context;
 
   if (!isStripeConfigured()) {
     return NextResponse.json(
@@ -42,11 +37,13 @@ export async function POST(request: Request) {
   }
 
   const campaignId = String(body.campaignId ?? "").trim();
+  const idempotencyKey =
+    typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()
+      ? body.idempotencyKey.trim()
+      : null;
+
   if (!campaignId) {
-    return NextResponse.json(
-      { error: "campaignId is required." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "campaignId is required." }, { status: 400 });
   }
 
   const { data: campaign, error: cErr } = await supabase
@@ -88,20 +85,51 @@ export async function POST(request: Request) {
     );
   }
 
+  if (idempotencyKey) {
+    const { data: existingTx } = await admin
+      .from("payments")
+      .select("id, invoice_number, provider_checkout_id, status")
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+    if (existingTx) {
+      return NextResponse.json({
+        deduplicated: true,
+        paymentId: existingTx.id,
+        invoiceNumber: existingTx.invoice_number,
+        sessionId: existingTx.provider_checkout_id,
+        status: existingTx.status,
+      });
+    }
+  }
+
+  const { data: taxCfg } = await supabase
+    .from("tax_settings")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+  const tax = computeTaxBreakdown({
+    subtotalCents: campaign.budget_cents,
+    taxRateBps: taxCfg?.default_tax_rate_bps ?? 0,
+  });
+
   const invoiceNumber = `INV-${Date.now()}-${campaign.id.slice(0, 6).toUpperCase()}`;
 
   const { data: paymentRow, error: payErr } = await admin
     .from("payments")
     .insert({
       user_id: session.userId,
-      brand_id: campaign.brand_id,
+      brand_id: campaign.brand_id ?? null,
       campaign_id: campaign.id,
-      amount_cents: campaign.budget_cents,
+      amount_cents: tax.totalCents,
+      subtotal_cents: tax.subtotalCents,
+      tax_cents: tax.taxCents,
+      tax_rate_bps: tax.taxRateBps,
       currency: campaign.currency ?? "USD",
       payment_type: "advertising",
       status: "pending",
       provider: "stripe",
       invoice_number: invoiceNumber,
+      idempotency_key: idempotencyKey,
       metadata: {
         campaignName: campaign.name,
         formatKey: campaign.format_key,
@@ -126,16 +154,16 @@ export async function POST(request: Request) {
       FORMAT_LABELS[campaign.format_key as AdFormatKey] ?? "Advertising Campaign";
 
     const stripeSession = await createStripeCheckoutSession({
-      amountCents: campaign.budget_cents,
+      amountCents: tax.totalCents,
       currency: campaign.currency ?? "USD",
       productName: `BRANDORA Ad · ${campaign.name}`,
-      description: `${formatLabel} for ${brandRel?.name ?? "Brand"} (${campaign.start_date.slice(0, 10)} – ${campaign.end_date.slice(0, 10)})`,
+      description: `${formatLabel} for ${brandRel?.name ?? "Advertiser"} (${campaign.start_date.slice(0, 10)} – ${campaign.end_date.slice(0, 10)})`,
       successUrl: `${origin}/dashboard/advertising?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${origin}/dashboard/advertising?checkout=cancelled&campaignId=${campaign.id}`,
       customerEmail: session.email,
       metadata: {
         campaignId: campaign.id,
-        brandId: campaign.brand_id,
+        brandId: campaign.brand_id ?? "",
         paymentId: paymentRow.id,
         userId: session.userId,
         invoiceNumber,
@@ -159,14 +187,14 @@ export async function POST(request: Request) {
       .eq("id", campaign.id);
 
     await recordAuditLog(supabase, {
-      brandId: campaign.brand_id,
+      brandId: campaign.brand_id ?? undefined,
       action: "advertising.checkout_initiated",
       entityType: "payment",
       entityId: paymentRow.id,
       metadata: {
         campaignId: campaign.id,
         stripeSessionId: stripeSession.id,
-        amountCents: campaign.budget_cents,
+        amountCents: tax.totalCents,
         invoiceNumber,
       },
     });
@@ -176,18 +204,14 @@ export async function POST(request: Request) {
       sessionId: stripeSession.id,
       paymentId: paymentRow.id,
       invoiceNumber,
+      tax,
     });
   } catch (err) {
-    await admin
-      .from("payments")
-      .update({ status: "failed" })
-      .eq("id", paymentRow.id);
+    await admin.from("payments").update({ status: "failed" }).eq("id", paymentRow.id);
     return NextResponse.json(
       {
         error:
-          err instanceof Error
-            ? err.message
-            : "Failed to initialize payment session.",
+          err instanceof Error ? err.message : "Failed to initialize payment session.",
       },
       { status: 502 }
     );

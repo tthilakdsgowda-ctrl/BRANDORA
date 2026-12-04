@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { validateUploadedFileSignature } from "@/lib/validation/schemas";
 
 const ALLOWED_MIME = ["image/png", "image/jpeg", "image/webp"];
 const MAX_BYTES = 2 * 1024 * 1024; // 2MB
@@ -37,6 +38,14 @@ export async function POST(request: Request) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const path = `${session.userId}/${Date.now()}-${safeName}`;
   const buffer = await file.arrayBuffer();
+
+  const sigCheck = validateUploadedFileSignature(buffer, file.type);
+  if (!sigCheck.valid) {
+    return NextResponse.json(
+      { error: sigCheck.reason ?? "Avatar binary content failed signature check." },
+      { status: 400 }
+    );
+  }
 
   const { error: uploadErr } = await supabase.storage
     .from("avatars")

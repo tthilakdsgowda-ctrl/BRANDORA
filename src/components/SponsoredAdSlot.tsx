@@ -4,13 +4,13 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { SponsoredBadge } from "@/components/ui/Badge";
-import { trackAdClick, trackAdImpression } from "@/lib/analytics/trackClient";
+import { trackAdClick, trackAdConversion, trackAdImpression } from "@/lib/analytics/trackClient";
 import type { AdPlacement } from "@/lib/advertising/config";
 
 export interface LiveAdvertisement {
   id: string;
   campaign_id: string;
-  brand_id: string;
+  brand_id: string | null;
   format: string;
   placement: AdPlacement;
   headline: string;
@@ -19,6 +19,7 @@ export interface LiveAdvertisement {
   creative_url: string | null;
   target_url: string;
   is_sponsored: boolean;
+  disclosureLabel?: string;
   brands?: {
     id: string;
     slug: string;
@@ -35,38 +36,78 @@ const SLOT_TITLES: Record<AdPlacement, string> = {
   search: "Sponsored Search Placement",
   product: "Sponsored Product Spotlight",
   brand: "Sponsored Directory Partner",
+  community: "Community Sponsored Post",
+  country: "Country-Specific Sponsored Spotlight",
+  business_network: "Business Network Sponsored Partner",
 };
 
 /**
- * Reusable live SPONSORED placement widget.
- * Fetches strictly active, paid, and admin-approved campaigns from /api/advertisements.
- * Always visibly labeled SPONSORED and isolated from organic results.
+ * Reusable live SPONSORED placement widget across all 8 BRANDORA ad slots.
+ * Enforces session rotation / frequency capping hints, keeps Sponsored completely
+ * isolated from organic results, and records deduplicated impressions, clicks & conversions.
  */
 export function SponsoredAdSlot({
   placement,
+  country,
+  categoryId,
   title,
+  showFallbackBanner = false,
   className = "",
 }: {
   placement: AdPlacement;
+  country?: string;
+  categoryId?: string;
   title?: string;
+  showFallbackBanner?: boolean;
   className?: string;
 }) {
   const [ads, setAds] = useState<LiveAdvertisement[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const trackedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/advertisements?placement=${encodeURIComponent(placement)}`)
+    let excludeIds = "";
+    try {
+      const seen = sessionStorage.getItem(`brandora_seen_ads_${placement}`);
+      if (seen) excludeIds = seen;
+    } catch {
+      // sessionStorage optional
+    }
+
+    const params = new URLSearchParams({ placement });
+    if (country) params.set("country", country);
+    if (categoryId) params.set("categoryId", categoryId);
+    if (excludeIds) params.set("excludeIds", excludeIds);
+
+    fetch(`/api/advertisements?${params.toString()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { advertisements?: LiveAdvertisement[] } | null) => {
-        if (!active || !data?.advertisements) return;
-        setAds(data.advertisements);
+        if (!active) return;
+        const list = data?.advertisements ?? [];
+        setAds(list);
+        setLoaded(true);
+        if (list.length > 0) {
+          try {
+            const combined = Array.from(
+              new Set([
+                ...(excludeIds ? excludeIds.split(",") : []),
+                ...list.map((a) => a.id),
+              ])
+            ).slice(-12);
+            sessionStorage.setItem(`brandora_seen_ads_${placement}`, combined.join(","));
+          } catch {
+            // ignore storage limits
+          }
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setLoaded(true);
+      });
     return () => {
       active = false;
     };
-  }, [placement]);
+  }, [placement, country, categoryId]);
 
   useEffect(() => {
     for (const ad of ads) {
@@ -81,7 +122,22 @@ export function SponsoredAdSlot({
     }
   }, [ads, placement]);
 
-  if (ads.length === 0) return null;
+  if (ads.length === 0) {
+    if (!loaded || !showFallbackBanner) return null;
+    return (
+      <aside
+        aria-label={title ?? SLOT_TITLES[placement]}
+        className={`rounded-2xl border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-4 text-xs text-[#6B7280] flex flex-wrap items-center justify-between gap-3 ${className}`}
+      >
+        <span>
+          <strong>{SLOT_TITLES[placement]}</strong> · Open inventory available (strictly separated from organic discovery rankings).
+        </span>
+        <Link href="/advertise" className="font-semibold text-[#315CF5] hover:underline">
+          Promote on BRANDORA →
+        </Link>
+      </aside>
+    );
+  }
 
   return (
     <aside
@@ -149,13 +205,18 @@ export function SponsoredAdSlot({
               href={ad.target_url}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              onClick={() =>
+              onClick={() => {
                 trackAdClick({
                   advertisementId: ad.id,
                   campaignId: ad.campaign_id,
-                  brandId: ad.brand_id,
-                })
-              }
+                  brandId: ad.brand_id ?? undefined,
+                });
+                trackAdConversion({
+                  advertisementId: ad.id,
+                  campaignId: ad.campaign_id,
+                  conversionType: "official_site_visit",
+                });
+              }}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#111111] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#315CF5]"
             >
               {ad.cta_label || "Visit Official Site"}

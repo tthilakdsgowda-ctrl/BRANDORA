@@ -13,6 +13,7 @@ import { BrandCard } from "@/components/BrandCard";
 import { ProductCard } from "@/components/ProductCard";
 import { SponsoredPlacement } from "@/components/SponsoredPlacement";
 import { SponsoredAdSlot } from "@/components/SponsoredAdSlot";
+import { AffiliateProductShelf } from "@/components/AffiliateProductShelf";
 import { Button } from "@/components/ui/Button";
 import { trackDiscoveryEvent } from "@/lib/analytics/trackClient";
 
@@ -325,6 +326,13 @@ function SearchResultsInner() {
       ) : (
         <>
           <SponsoredAdSlot placement="search" className="mb-8" />
+          <AffiliateProductShelf
+            query={debouncedQuery.trim()}
+            category={category}
+            title="Affiliate Partner Search Matches"
+            sourceTag="search"
+            className="mb-8"
+          />
 
           {/* Brand Results */}
           <section className="mb-10">

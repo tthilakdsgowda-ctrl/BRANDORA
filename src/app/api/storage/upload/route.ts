@@ -1,17 +1,24 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { requireRole, supabaseNotConfiguredResponse } from "@/lib/auth/session";
+import { getSessionContext, supabaseNotConfiguredResponse } from "@/lib/auth/session";
 import {
   STORAGE_BUCKET_RULES,
+  validateUploadedFileSignature,
   type AllowedBucket,
 } from "@/lib/validation/schemas";
 
 export async function POST(request: Request) {
-  const { errorResponse, session } = await requireRole([
-    "brand_owner",
-    "admin",
-  ]);
-  if (errorResponse || !session) return errorResponse;
+  const { configured, session } = await getSessionContext();
+  if (!configured) return supabaseNotConfiguredResponse();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+  if (session.accountStatus === "suspended") {
+    return NextResponse.json(
+      { error: "Forbidden: your account has been suspended." },
+      { status: 403 }
+    );
+  }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return supabaseNotConfiguredResponse();
@@ -19,40 +26,40 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const file = formData.get("file");
   const bucket = String(formData.get("bucket") ?? "") as AllowedBucket;
-  const brandId = String(formData.get("brandId") ?? "");
+  const brandId = String(formData.get("brandId") ?? "").trim();
+  const advertiserScope = formData.get("advertiserScope") === "true";
 
   if (!(bucket in STORAGE_BUCKET_RULES)) {
-    return NextResponse.json(
-      { error: "Invalid storage bucket." },
-      { status: 400 }
-    );
-  }
-  if (!brandId) {
-    return NextResponse.json(
-      { error: "brandId is required for scoped storage upload." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid storage bucket." }, { status: 400 });
   }
   if (!(file instanceof File)) {
-    return NextResponse.json(
-      { error: "File is required." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "File is required." }, { status: 400 });
   }
 
-  const { data: brand } = await supabase
-    .from("brands")
-    .select("id, owner_id")
-    .eq("id", brandId)
-    .single();
+  let prefix = "";
+  if (brandId) {
+    const { data: brand } = await supabase
+      .from("brands")
+      .select("id, owner_id")
+      .eq("id", brandId)
+      .single();
 
-  if (
-    !brand ||
-    (brand.owner_id !== session.userId && session.role !== "admin")
+    if (!brand || (brand.owner_id !== session.userId && session.role !== "admin")) {
+      return NextResponse.json(
+        { error: "Forbidden: cannot upload assets for another brand." },
+        { status: 403 }
+      );
+    }
+    prefix = brandId;
+  } else if (
+    advertiserScope &&
+    ["ad-creatives", "brand-logos", "verification-evidence"].includes(bucket)
   ) {
+    prefix = `advertisers/${session.userId}`;
+  } else {
     return NextResponse.json(
-      { error: "Forbidden: cannot upload assets for another brand." },
-      { status: 403 }
+      { error: "brandId or valid advertiserScope is required for scoped storage upload." },
+      { status: 400 }
     );
   }
 
@@ -75,8 +82,16 @@ export async function POST(request: Request) {
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const storagePath = `${brandId}/${Date.now()}-${safeName}`;
+  const storagePath = `${prefix}/${Date.now()}-${safeName}`;
   const buffer = await file.arrayBuffer();
+
+  const sigCheck = validateUploadedFileSignature(buffer, file.type);
+  if (!sigCheck.valid) {
+    return NextResponse.json(
+      { error: sigCheck.reason ?? "Uploaded file content failed security validation." },
+      { status: 400 }
+    );
+  }
 
   const { error: uploadError } = await supabase.storage
     .from(bucket)
@@ -89,7 +104,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: uploadError.message }, { status: 400 });
   }
 
-  // Private bucket 'verification-evidence' does not expose public URLs
   if (bucket === "verification-evidence") {
     return NextResponse.json(
       {
@@ -101,9 +115,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: urlData } = supabase.storage
-    .from(bucket)
-    .getPublicUrl(storagePath);
+  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(storagePath);
 
   return NextResponse.json(
     {

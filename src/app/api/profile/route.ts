@@ -19,7 +19,7 @@ export async function GET() {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, email, full_name, avatar_url, role, country, preferred_currency, preferred_language, region, interests, onboarding_completed, notification_preferences, privacy_consent, created_at"
+      "id, email, full_name, avatar_url, role, country, preferred_currency, preferred_language, region, interests, preferred_brands, onboarding_completed, notification_preferences, privacy_consent, created_at"
     )
     .eq("id", session.userId)
     .single();
@@ -76,6 +76,11 @@ export async function PATCH(request: Request) {
       (i): i is string => typeof i === "string" && ALLOWED_INTERESTS.has(i)
     );
   }
+  if (Array.isArray(body.preferredBrands)) {
+    updates.preferred_brands = body.preferredBrands.filter(
+      (b): b is string => typeof b === "string" && b.trim().length > 0
+    );
+  }
   if (typeof body.onboardingCompleted === "boolean") {
     updates.onboarding_completed = body.onboardingCompleted;
   }
@@ -94,7 +99,7 @@ export async function PATCH(request: Request) {
     .update(updates)
     .eq("id", session.userId)
     .select(
-      "id, email, full_name, avatar_url, role, country, preferred_currency, preferred_language, region, interests, onboarding_completed, notification_preferences, privacy_consent, created_at"
+      "id, email, full_name, avatar_url, role, country, preferred_currency, preferred_language, region, interests, preferred_brands, onboarding_completed, notification_preferences, privacy_consent, created_at"
     )
     .single();
 

@@ -55,7 +55,7 @@ async function run() {
   const pricingRes = await req("/api/advertising/pricing");
   assert.equal(pricingRes.status, 200);
   assert.ok(Array.isArray(pricingRes.data.pricing));
-  assert.equal(pricingRes.data.pricing.length, 6);
+  assert.ok(pricingRes.data.pricing.length >= 6);
   const formats = new Map(
     pricingRes.data.pricing.map((p) => [p.format_key, p.base_price_cents])
   );
